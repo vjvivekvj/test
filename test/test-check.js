@@ -55,6 +55,7 @@ function fixtureTest() {
     STATE_DIR: path.join(tmp, stateName),
     DEBUG_DIR: path.join(tmp, 'debug-' + stateName),
     CHECKS_PER_RUN: '1',
+    RETRY_SECONDS: '0',
     STOP_AFTER: '2099-01-01T00:00:00Z',
     ...extra,
   });
@@ -140,6 +141,20 @@ function fixtureTest() {
     assert(fs.existsSync(path.join(tmp, 'debug-b', 'home.html')));
     state.brokenHome = false;
     console.log('PASS site changed: error + debug snapshot');
+
+    // the site does not answer once: one retry, and the check still counts
+    state.dropNext = 1;
+    r = await run(env('a'));
+    assert.strictEqual(r.last.status, 'full', r.out);
+    assert(r.last.retried, 'result notes the retry');
+    assert.strictEqual(pushes().length, 0);
+    // no answer twice in a row: the check fails, but one failure sends nothing
+    state.dropNext = 2;
+    r = await run(env('a'));
+    assert.strictEqual(r.last.status, 'error');
+    assert.match(r.last.error, /fetch failed/);
+    assert.strictEqual(pushes().length, 0);
+    console.log('PASS no answer: retried once; one failed check sends no push');
 
     // after the journey
     const outFile = path.join(tmp, 'gh-output');

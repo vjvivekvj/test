@@ -8,6 +8,7 @@ function createMock() {
     seats: { '612I1345': 0, '130I244': 32, '123I230': 25 },
     listed612: true,
     brokenHome: false,
+    dropNext: 0, // close the connection of the next N requests without answering
     sessions: new Map(),
     posts: [],
   };
@@ -50,6 +51,10 @@ function createMock() {
     </body></html>`;
 
   const server = http.createServer((req, res) => {
+    if (state.dropNext > 0) {
+      state.dropNext--;
+      return req.socket.destroy();
+    }
     let body = '';
     req.on('data', (c) => (body += c));
     req.on('end', () => {

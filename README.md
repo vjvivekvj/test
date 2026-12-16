@@ -33,6 +33,8 @@ Watches the full **8:00 PM UTC Smart AC Non Stop bus (612I1345), Delhi Anand Vih
 
 From the results it reads each bus's hidden fields: service id, departure, and whether booking is Open or Closed. It also reads the "Available Seats" number. It takes about 5 seconds and no browser.
 
+UTC's server sometimes doesn't answer: there were 3 timeouts in about 65 checks on 16 Dec. In that case the check waits 15 seconds and tries once more. You only get the "cannot read the seats" push after 3 failed checks in a row.
+
 `.github/workflows/seat-alert.yml` runs it every 5 minutes, three checks per run. GitHub sometimes starts runs a few minutes late.
 
 When something changes (first run, failure, recovery, seat found), the job commits the HTML it got from UTC to `alert/debug/`. If UTC changes its site, that shows what changed.

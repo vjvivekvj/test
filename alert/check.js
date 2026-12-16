@@ -29,6 +29,7 @@ const DEBUG_DIR = process.env.DEBUG_DIR || path.join(HERE, 'debug');
 const CHECKS = Math.max(1, Number(process.env.CHECKS_PER_RUN || cfg.checksPerRun || 1));
 const GAP_MS = 1000 * Number(process.env.GAP_SECONDS || cfg.gapSeconds || 100);
 const STOP_AFTER = new Date(process.env.STOP_AFTER || cfg.stopAfter);
+const RETRY_MS = 1000 * Number(process.env.RETRY_SECONDS ?? 15); // wait before the one retry
 const REPEAT_MS = 60e3 * (cfg.repeatAlertMinutes || 10);
 const FAIL_ALERT_AFTER = 3; // consecutive bad checks before "cannot read" push
 const HEARTBEAT_HOUR_IST = 9;
@@ -150,11 +151,25 @@ function parseServices(html) {
 
 const describe = (s) => `${s.departure} ${s.type} (${s.id}): ${s.seats ?? '?'} seats, booking ${s.booking || '?'}`;
 
+// UTC's server sometimes does not answer at all (3 connect timeouts in about 65 checks
+// on 16 Dec). Try once more before counting the check as failed. An error that comes
+// with a page (say, the search form is missing) is not retried: the site did answer.
+async function searchWithRetry(result) {
+  try {
+    return await searchServices();
+  } catch (e) {
+    if (e.debug) throw e;
+    result.retried = String(e.message || e).slice(0, 120) + (e.cause ? ` (${e.cause.code || e.cause.message})` : '');
+    await sleep(RETRY_MS);
+    return searchServices();
+  }
+}
+
 async function checkOnce() {
   const result = { at: new Date().toISOString(), status: 'error', seats: null, bus: null, others: [] };
   let debug = {};
   try {
-    const r = await searchServices();
+    const r = await searchWithRetry(result);
     debug = r.debug;
     result.resultsUrl = r.resultsUrl;
     const text = r.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');

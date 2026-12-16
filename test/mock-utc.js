@@ -1,114 +1,88 @@
-// Stand-in pages for testing alert/check.js. They do not copy UTC's site; they reproduce
-// page patterns a seat-availability search can use, plus a few traps:
-//   ?v=select : ASP.NET style - From list posts back to fill To list, readonly date field
-//               with today's date, results GridView with a "Total Seats" column and another
-//               bus that ARRIVES at 20:00 (both must be ignored)
-//   ?v=cards  : autocomplete text inputs, empty date field with a dd-mmm-yyyy placeholder,
-//               results loaded by fetch as cards, departure split as <b>08:00</b> <small>PM</small>
-//   ?v=broken : a page with no search form
+// Small stand-in for UTC's search flow, built from the structure of the real pages
+// (home page form -> POST -> 302 -> services.aspx with one repeater item per bus).
 'use strict';
 const http = require('http');
 
 function createMock() {
-  const state = { free: 0, searches: [] };
-  const page = (body) => `<!DOCTYPE html><html><head><title>Seat Availability</title></head><body>${body}</body></html>`;
+  const state = {
+    seats: { '612I1345': 0, '130I244': 32, '123I230': 25 },
+    listed612: true,
+    brokenHome: false,
+    sessions: new Map(),
+    posts: [],
+  };
+  const VIEWSTATE = 'dDwtMTIzNDU2Nzg5Ozs+test+/==';
 
-  function selectVariant(form) {
-    const from = form.get('ctl00$cph$ddlFromStation') || '';
-    const to = form.get('ctl00$cph$ddlToStation') || '';
-    const date = form.get('ctl00$cph$txtJourneyDate') || '16/12/2026';
-    const searched = form.has('ctl00$cph$btnSearch');
-    const fromOpts = ['--Select--', 'ANAND VIHAR ISBT', 'DEHRADUN ISBT', 'HALDWANI'];
-    const toOpts = from && from !== '--Select--' ? ['--Select--', 'HALDWANI', 'PITHORAGARH', 'TANAKPUR'] : ['--Select--'];
-    const opts = (list, sel) => list.map((o) => `<option${o === sel ? ' selected' : ''}>${o}</option>`).join('');
-    let results = '';
-    if (searched) {
-      state.searches.push({ variant: 'select', from, to, date });
-      if (from === 'ANAND VIHAR ISBT' && to === 'PITHORAGARH' && date === '24/12/2026') {
-        results = `<table id="ctl00_cph_gvSeat" border="1">
-          <tr><th>S.No.</th><th>Service Code</th><th>Route Name</th><th>Dep. Time</th><th>Arr. Time</th><th>Bus Type</th><th>Total Seats</th><th>Avl. Seats</th></tr>
-          <tr><td>1</td><td>UTC-0815</td><td>DELHI-HALDWANI-PITHORAGARH</td><td>08:15</td><td>20:00</td><td>ORDINARY</td><td>52</td><td>4</td></tr>
-          <tr><td>2</td><td>UTC-2000</td><td>DELHI-TANAKPUR-PITHORAGARH</td><td>20:00</td><td>08:30</td><td>ORDINARY</td><td>52</td><td>${state.free}</td></tr>
-          <tr><td>3</td><td>UTC-2130</td><td>DELHI-PITHORAGARH</td><td>21:30</td><td>10:00</td><td>VOLVO</td><td>43</td><td>2</td></tr>
-        </table>`;
-      } else {
-        results = '<span id="lblMsg">No service available for the selected criteria.</span>';
-      }
-    }
-    return page(`<form method="post" action="/SeatAvailabilityy.aspx?v=select" id="form1">
-      <input type="hidden" name="__VIEWSTATE" value="dGVzdA==">
-      <table class="layout"><tr><td>
-        <table>
-          <tr><td>From Station</td><td><select name="ctl00$cph$ddlFromStation" id="ctl00_cph_ddlFromStation" onchange="document.getElementById('form1').submit()">${opts(fromOpts, from)}</select></td></tr>
-          <tr><td>To Station</td><td><select name="ctl00$cph$ddlToStation" id="ctl00_cph_ddlToStation">${opts(toOpts, to)}</select></td></tr>
-          <tr><td>Date of Journey</td><td><input type="text" name="ctl00$cph$txtJourneyDate" id="ctl00_cph_txtJourneyDate" readonly value="${date}"></td></tr>
-          <tr><td></td><td><input type="submit" name="ctl00$cph$btnSearch" id="ctl00_cph_btnSearch" value="Search"> <input type="submit" name="ctl00$cph$btnReset" value="Reset"></td></tr>
-        </table>
-        ${results}
-      </td></tr></table></form>`);
-  }
+  const home = () => `<!DOCTYPE html><html><body>
+    <form name="form1" method="post" action="./" id="form1">
+      <input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="${VIEWSTATE}" />
+      <input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="8D0E13E6" />
+      <input type="hidden" name="__VIEWSTATEENCRYPTED" id="__VIEWSTATEENCRYPTED" value="" />
+      <input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="ev&amp;1" />
+      <input id="rbOneWay" type="radio" name="JourneyType" value="rbOneWay" checked="checked" />
+      <input name="tbFrom" maxlength="50" id="tbFrom" type="Search" />
+      <input name="tbTo" maxlength="50" id="tbTo" type="Search" />
+      <input name="tbDate" type="text" maxlength="10" id="tbDate" placeholder="DD/MM/YYYY" />
+      <input type="submit" name="search" value="Search" id="search" />
+    </form></body></html>`;
 
-  const cardsPage = page(`<div class="search">
-      <label for="src">Leaving From</label> <input id="src" name="src" placeholder="From" autocomplete="off">
-      <ul id="src-list" class="ui-autocomplete" style="display:none"></ul>
-      <label for="dst">Going To</label> <input id="dst" name="dst" placeholder="To" autocomplete="off">
-      <ul id="dst-list" class="ui-autocomplete" style="display:none"></ul>
-      <label for="doj">Date of Journey</label> <input id="doj" name="doj" placeholder="dd-mmm-yyyy">
-      <button id="go" type="button">Search Buses</button>
-    </div>
-    <div id="results"></div>
-    <div class="footer">Popular: Delhi to Pithoragarh at 08:00 PM daily. Helpline 1800 532 4510</div>
-    <script>
-      const stations = ['ANAND VIHAR (DELHI)', 'ALMORA', 'PITHORAGARH', 'PAURI', 'DEHRADUN'];
-      function wire(inp, list) {
-        inp.addEventListener('input', () => {
-          const q = inp.value.toUpperCase(); list.innerHTML = '';
-          if (q.length < 2) { list.style.display = 'none'; return; }
-          stations.filter((s) => s.includes(q)).forEach((s) => {
-            const li = document.createElement('li'); li.textContent = s;
-            li.onclick = () => { inp.value = s; list.style.display = 'none'; };
-            list.appendChild(li);
-          });
-          list.style.display = list.children.length ? 'block' : 'none';
-        });
-      }
-      wire(document.getElementById('src'), document.getElementById('src-list'));
-      wire(document.getElementById('dst'), document.getElementById('dst-list'));
-      document.getElementById('go').onclick = async () => {
-        const q = new URLSearchParams({ src: document.getElementById('src').value, dst: document.getElementById('dst').value, doj: document.getElementById('doj').value });
-        const r = await fetch('/api/search?' + q);
-        document.getElementById('results').innerHTML = await r.text();
-      };
-    </script>`);
-
-  function cardsResults(q) {
-    state.searches.push({ variant: 'cards', src: q.get('src'), dst: q.get('dst'), doj: q.get('doj') });
-    if (q.get('src') !== 'ANAND VIHAR (DELHI)' || q.get('dst') !== 'PITHORAGARH' || q.get('doj') !== '24-Dec-2026') return '<p>No buses found.</p>';
-    return `<div class="bus-card"><b>UTC 2000</b> <span class="dep"><b>08:00</b> <small>PM</small></span> ANAND VIHAR to PITHORAGARH
-              <span class="seats">${state.free ? state.free + ' Seats Left' : 'Sold Out'}</span></div>
-            <div class="bus-card"><b>UTC 2130</b> <span class="dep">09:30 PM</span> ANAND VIHAR to PITHORAGARH <span class="seats">2 Seats Left</span></div>`;
-  }
+  const services = [
+    { id: '130I244', d: '130', s: '244', type: 'ORDINARY', dep: '05:30 AM', arr: '07:30 PM', fare: '905' },
+    { id: '123I230', d: '123', s: '230', type: 'ORDINARY', dep: '06:30 PM', arr: '11:30 AM', fare: '905' },
+    { id: '612I1345', d: '612', s: '1345', type: 'UTC SMART AC NON STOP', dep: '08:00 PM', arr: '08:00 AM', fare: '1423' },
+  ];
+  const item = (svc, i) => {
+    const n = `ctl00$ContentPlaceHolder1$rptservices$ctl0${i}$`;
+    const seats = state.seats[svc.id];
+    const booking = seats > 0 ? 'Open' : 'Closed';
+    const h = (f, v) => `<input type="hidden" name="${n}${f}" id="${n.replace(/\$/g, '_')}${f}" value="${v}" />`;
+    return `<div class="card">${h('hdservicetypename', svc.type)}${h('hddiparturetime', svc.dep)}${h('hdarrivaltime', svc.arr)}${h('hdfare', svc.fare)}
+      ${h('rptHdDsvcid', svc.d)}${h('rptHdStrpid', svc.s)}${h('rptHdTripDirection', 'I')}${h('rptHdbooking', booking)}
+      <div class="heading-top">${svc.id} | ${svc.type} </div><span>DELHI ANANDVIHAR - to - PITHORAGARH - via - TANAKPUR</span>
+      <div class="heading-top">${svc.dep} </div><div class="heading-top">${svc.arr}</div>
+      <div class="col"><img src="travellerBookingAssets/img/chair-icon.jpg">${seats}<br> <small>Available Seats</small></div>
+      <h2>&#8377; ${svc.fare} <span>/ seat</span></h2>
+      <a class="btn">${booking === 'Open' ? 'Book Now' : 'Closed'}</a></div>`;
+  };
+  const results = (q) => `<!DOCTYPE html><html><body><h3>Search your service</h3>
+    <div>${q.from} ${q.to}</div><div> ${q.date} </div>
+    ${services.filter((s) => state.listed612 || s.id !== '612I1345').map(item).join('\n')}
+    </body></html>`;
 
   const server = http.createServer((req, res) => {
     let body = '';
     req.on('data', (c) => (body += c));
     req.on('end', () => {
       const url = new URL(req.url, 'http://x');
-      const send = (html, type = 'text/html') => { res.writeHead(200, { 'content-type': type }); res.end(html); };
-      if (url.pathname === '/SeatAvailabilityy.aspx') {
-        const v = url.searchParams.get('v');
-        if (v === 'select') return send(selectVariant(new URLSearchParams(req.method === 'POST' ? body : '')));
-        if (v === 'cards') return send(cardsPage);
-        return send(page('<h1>UTC Online Services</h1><p>Welcome. Please use the menu.</p>'));
+      const sid = ((req.headers.cookie || '').match(/ASP\.NET_SessionId=(\w+)/) || [])[1];
+      if (url.pathname === '/' && req.method === 'GET') {
+        const id = Math.random().toString(36).slice(2);
+        res.writeHead(200, { 'content-type': 'text/html', 'set-cookie': `ASP.NET_SessionId=${id}; path=/; HttpOnly` });
+        return res.end(state.brokenHome ? '<html><body>Under maintenance</body></html>' : home());
       }
-      if (url.pathname === '/api/search') return send(cardsResults(url.searchParams));
-      res.writeHead(404); res.end('not found');
+      if (url.pathname === '/' && req.method === 'POST') {
+        const f = new URLSearchParams(body);
+        state.posts.push(Object.fromEntries(f));
+        const ok = sid && f.get('__VIEWSTATE') === VIEWSTATE && f.get('__EVENTVALIDATION') === 'ev&1' && f.get('search') === 'Search';
+        if (!ok) { res.writeHead(200, { 'content-type': 'text/html' }); return res.end(home()); }
+        state.sessions.set(sid, { from: f.get('tbFrom'), to: f.get('tbTo'), date: f.get('tbDate') });
+        res.writeHead(302, { location: '/services.aspx' });
+        return res.end();
+      }
+      if (url.pathname === '/services.aspx') {
+        const q = state.sessions.get(sid);
+        if (!q) { res.writeHead(302, { location: '/' }); return res.end(); }
+        const right = q.from === 'DELHI ANANDVIHAR (DELHI)' && q.to === 'PITHORAGARH (UTTARAKHAND)' && q.date === '24/12/2026';
+        res.writeHead(200, { 'content-type': 'text/html' });
+        return res.end(right ? results(q) : `<html><body><div>${q.from} ${q.to}</div><div>${q.date}</div><p>No Service Found</p></body></html>`);
+      }
+      res.writeHead(404);
+      res.end('not found');
     });
   });
   return { server, state };
 }
 
-// Fake ntfy server: records published messages.
 function createFakeNtfy() {
   const messages = [];
   const server = http.createServer((req, res) => {

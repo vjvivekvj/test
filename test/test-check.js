@@ -1,4 +1,6 @@
-// Runs alert/check.js against the mock pages and checks the outcome and the phone pushes.
+// Tests for alert/check.js:
+//  - the parser against a real UTC results page saved on 16 Dec 2026
+//  - the whole check + push logic against a mock of UTC's search flow
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
@@ -6,13 +8,15 @@ const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
 const { createMock, createFakeNtfy } = require('./mock-utc');
-const { parseSeats, formatDate } = require('../alert/check.js');
+const { parseServices } = require('../alert/check.js');
 
 const CHECK = path.join(__dirname, '..', 'alert', 'check.js');
 
 function run(env) {
   return new Promise((resolve) => {
-    const child = spawn(process.execPath, [CHECK], { env: { ...process.env, ...env } });
+    const clean = { ...process.env };
+    delete clean.NODE_USE_ENV_PROXY; // the mock runs on 127.0.0.1
+    const child = spawn(process.execPath, [CHECK], { env: { ...clean, ...env } });
     let out = '';
     child.stdout.on('data', (d) => (out += d));
     child.stderr.on('data', (d) => (out += d));
@@ -23,32 +27,29 @@ function run(env) {
   });
 }
 
-function unitTests() {
-  assert.strictEqual(parseSeats('Avl. Seats: 3'), 3);
-  assert.strictEqual(parseSeats('Available Seats 0 Fare 650'), 0);
-  assert.strictEqual(parseSeats('UTC 2000 08:00 PM 2 Seats Left'), 2);
-  assert.strictEqual(parseSeats('Sold Out'), 0);
-  assert.strictEqual(parseSeats('Total Seats: 52'), null, 'a total-seats number must never count as free seats');
-  assert.strictEqual(formatDate('2026-12-24', '16/12/2026'), '24/12/2026');
-  assert.strictEqual(formatDate('2026-12-24', '16-12-2026'), '24-12-2026');
-  assert.strictEqual(formatDate('2026-12-24', '16-DEC-2026'), '24-DEC-2026');
-  assert.strictEqual(formatDate('2026-12-24', '16 Dec 2026'), '24 Dec 2026');
-  assert.strictEqual(formatDate('2026-12-24', 'dd-mmm-yyyy'), '24-Dec-2026');
-  assert.strictEqual(formatDate('2026-12-24', '2026-12-16'), '2026-12-24');
-  assert.strictEqual(formatDate('2026-12-24', ''), '24/12/2026');
-  console.log('PASS unit: seat parsing and date formats');
+function fixtureTest() {
+  const html = fs.readFileSync(path.join(__dirname, 'fixtures', 'services-2026-12-16.html'), 'utf8');
+  const s = parseServices(html);
+  assert.deepStrictEqual(
+    s.map((x) => [x.id, x.departure, x.type, x.seats, x.booking]),
+    [
+      ['130I244', '05:30 AM', 'ORDINARY', 32, 'Open'],
+      ['123I230', '06:30 PM', 'ORDINARY', 25, 'Open'],
+      ['612I1345', '08:00 PM', 'UTC SMART AC NON STOP', 0, 'Closed'],
+    ]
+  );
+  console.log('PASS real UTC results page (16 Dec): 3 buses, 8 PM = 0 seats / Closed');
 }
 
 (async () => {
-  unitTests();
+  fixtureTest();
   const { server, state } = createMock();
   const ntfy = createFakeNtfy();
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   await new Promise((r) => ntfy.server.listen(0, '127.0.0.1', r));
-  const base = `http://127.0.0.1:${server.address().port}/SeatAvailabilityy.aspx`;
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'utc-alert-'));
-  const envFor = (v, stateName, extra = {}) => ({
-    UTC_URL: `${base}?v=${v}`,
+  const env = (stateName, extra = {}) => ({
+    UTC_BASE: `http://127.0.0.1:${server.address().port}/`,
     NTFY_SERVER: `http://127.0.0.1:${ntfy.server.address().port}`,
     NTFY_TOPIC: 'test-topic',
     STATE_DIR: path.join(tmp, stateName),
@@ -58,95 +59,97 @@ function unitTests() {
     ...extra,
   });
   const pushes = () => ntfy.messages.splice(0);
-  let r;
+  const setStateFile = (name, patch) => {
+    const f = path.join(tmp, name, 'state.json');
+    fs.writeFileSync(f, JSON.stringify({ ...JSON.parse(fs.readFileSync(f, 'utf8')), ...patch }));
+  };
+  let r, p;
   try {
-    // --- ASP.NET-style page: bus full
-    state.free = 0;
-    r = await run(envFor('select', 's1'));
+    // bus full: one "running" push that also lists the other buses
+    r = await run(env('a'));
     assert.strictEqual(r.code, 0, r.out);
     assert.strictEqual(r.last.status, 'full', r.out);
-    assert.strictEqual(r.last.seats, 0, 'must read the 20:00 departure row, not the bus arriving at 20:00 or the Total Seats column');
-    let p = pushes();
+    assert.strictEqual(r.last.seats, 0);
+    const post = state.posts.pop();
+    assert.deepStrictEqual([post.tbFrom, post.tbTo, post.tbDate, post.JourneyType], ['DELHI ANANDVIHAR (DELHI)', 'PITHORAGARH (UTTARAKHAND)', '24/12/2026', 'rbOneWay']);
+    p = pushes();
     assert.strictEqual(p.length, 1, JSON.stringify(p));
     assert.match(p[0].title, /running/);
-    assert.match(p[0].message, /0 free seat/);
-    assert.deepStrictEqual(state.searches.pop(), { variant: 'select', from: 'ANAND VIHAR ISBT', to: 'PITHORAGARH', date: '24/12/2026' });
-    console.log('PASS select page, bus full: no seat alert, one "running" push');
+    assert.match(p[0].message, /06:30 PM ORDINARY \(123I230\): 25 seats/);
+    console.log('PASS full: "running" push lists the other buses');
 
-    // --- same state, still full: no push at all
-    r = await run(envFor('select', 's1'));
+    r = await run(env('a'));
     assert.strictEqual(r.last.status, 'full');
     assert.strictEqual(pushes().length, 0);
     console.log('PASS still full: silent');
 
-    // --- cancellation: 2 seats free
-    state.free = 2;
-    r = await run(envFor('select', 's1'));
+    // a cancellation
+    state.seats['612I1345'] = 2;
+    r = await run(env('a'));
     assert.strictEqual(r.last.status, 'available', r.out);
-    assert.strictEqual(r.last.seats, 2);
     p = pushes();
     assert.strictEqual(p.length, 1, JSON.stringify(p));
     assert.strictEqual(p[0].priority, 5);
     assert.match(p[0].title, /SEAT FREE/);
     assert.match(p[0].message, /2 seat\(s\) free/);
-    console.log('PASS select page, seat freed: urgent push');
+    assert.match(p[0].message, /Online booking: Open/);
+    console.log('PASS seat freed: urgent push');
 
-    // --- two checks in one run
-    state.free = 0;
-    r = await run(envFor('select', 's1', { CHECKS_PER_RUN: '2', GAP_SECONDS: '1' }));
-    assert.strictEqual(r.results.length, 2);
-    assert(r.results.every((x) => x.status === 'full'));
-    pushes();
-    console.log('PASS two checks per run');
+    r = await run(env('a'));
+    assert.strictEqual(pushes().length, 0, 'no repeat within 10 minutes');
+    state.seats['612I1345'] = 3;
+    r = await run(env('a'));
+    assert.strictEqual(pushes().length, 1, 'more seats: push again');
+    setStateFile('a', { lastSeatAlertAt: Date.now() - 11 * 60e3 });
+    r = await run(env('a'));
+    assert.strictEqual(pushes().length, 1, 'still free after 10 minutes: reminder');
+    console.log('PASS repeat rules: once, on more seats, every 10 min');
 
-    // --- cards page with autocomplete
-    state.free = 1;
-    r = await run(envFor('cards', 'c1'));
-    assert.strictEqual(r.last.status, 'available', r.out);
-    assert.strictEqual(r.last.seats, 1);
-    assert.deepStrictEqual(state.searches.pop(), { variant: 'cards', src: 'ANAND VIHAR (DELHI)', dst: 'PITHORAGARH', doj: '24-Dec-2026' });
+    state.seats['612I1345'] = 0;
+    r = await run(env('a'));
     p = pushes();
-    assert(p.some((m) => m.priority === 5 && /1 seat\(s\) free/.test(m.message)), JSON.stringify(p));
-    state.free = 0;
-    r = await run(envFor('cards', 'c1'));
-    assert.strictEqual(r.last.status, 'full', r.out);
-    assert.strictEqual(pushes().length, 0);
-    console.log('PASS cards page: autocomplete, split "08:00 PM", Sold Out');
+    assert(p.length === 1 && /gone/.test(p[0].title), JSON.stringify(p));
+    console.log('PASS seat taken again: "gone" push');
 
-    // --- broken page: alert only after 3 failed checks, then "working again"
+    // three checks in one run
+    r = await run(env('a', { CHECKS_PER_RUN: '3', GAP_SECONDS: '1' }));
+    assert.strictEqual(r.results.length, 3);
+    assert.strictEqual(pushes().length, 0);
+    console.log('PASS three checks per run');
+
+    // bus disappears from the list: warning after 3 bad checks, then recovery
+    state.listed612 = false;
     for (let i = 1; i <= 3; i++) {
-      r = await run(envFor('broken', 'b1'));
-      assert.strictEqual(r.last.status, 'error');
+      r = await run(env('a'));
+      assert.strictEqual(r.last.status, 'not-listed');
       p = pushes();
-      if (i < 3) assert.strictEqual(p.length, 0, `no push after ${i} failure(s)`);
+      if (i < 3) assert.strictEqual(p.length, 0);
       else assert(p.length === 1 && /cannot read/.test(p[0].title), JSON.stringify(p));
     }
-    assert(fs.existsSync(path.join(tmp, 'debug-b1', '9-error.png')) || fs.existsSync(path.join(tmp, 'debug-b1', '1-start.png')), 'debug snapshot saved');
-    r = await run({ ...envFor('select', 'b1') });
-    assert.strictEqual(r.last.status, 'full');
+    state.listed612 = true;
+    r = await run(env('a'));
     p = pushes();
-    assert(p.some((m) => /running/.test(m.title)), 'first healthy check announces start: ' + JSON.stringify(p));
-    console.log('PASS broken page: failure push after 3 checks, recovery');
+    assert(p.length === 1 && /working again/.test(p[0].title), JSON.stringify(p));
+    console.log('PASS bus missing: warning after 3 checks, then "working again"');
 
-    // --- recovery message when it had been announced before
-    const st = JSON.parse(fs.readFileSync(path.join(tmp, 'b1', 'state.json'), 'utf8'));
-    st.failures = 5;
-    fs.writeFileSync(path.join(tmp, 'b1', 'state.json'), JSON.stringify(st));
-    r = await run(envFor('select', 'b1'));
-    p = pushes();
-    assert(p.some((m) => /working again/.test(m.title)), JSON.stringify(p));
-    console.log('PASS "working again" push');
+    // site down / changed: error with debug files saved
+    state.brokenHome = true;
+    r = await run(env('b'));
+    assert.strictEqual(r.last.status, 'error');
+    assert.match(r.last.error, /no search form/);
+    assert(fs.existsSync(path.join(tmp, 'debug-b', 'home.html')));
+    state.brokenHome = false;
+    console.log('PASS site changed: error + debug snapshot');
 
-    // --- after the journey: stops, one push, workflow told to disable itself
+    // after the journey
     const outFile = path.join(tmp, 'gh-output');
-    r = await run({ ...envFor('select', 's1'), STOP_AFTER: '2020-01-01T00:00:00Z', GITHUB_OUTPUT: outFile });
-    assert.strictEqual(r.code, 0);
+    r = await run(env('a', { STOP_AFTER: '2020-01-01T00:00:00Z', GITHUB_OUTPUT: outFile }));
     assert.match(fs.readFileSync(outFile, 'utf8'), /expired=true/);
     p = pushes();
     assert(p.length === 1 && /stopped/.test(p[0].title));
-    r = await run({ ...envFor('select', 's1'), STOP_AFTER: '2020-01-01T00:00:00Z' });
-    assert.strictEqual(pushes().length, 0, 'the stop push is sent once');
-    console.log('PASS stops after the journey date');
+    r = await run(env('a', { STOP_AFTER: '2020-01-01T00:00:00Z' }));
+    assert.strictEqual(pushes().length, 0);
+    console.log('PASS stops after the journey date (one push)');
     console.log('\nALL TESTS PASSED');
   } catch (e) {
     console.error('FAIL', e.message, '\n--- last output ---\n', r && r.out);

@@ -1,8 +1,8 @@
 name: UTC seat alert
 
-# Checks the free seats of one UTC bus every few minutes and pushes a phone alert (ntfy)
-# when a seat frees up. Settings live in alert/config.json. It switches itself off after
-# the journey's online booking closes.
+# Checks the free seats of one UTC bus on utconline.uk.gov.in (public search, no login) and
+# pushes a phone alert through ntfy when a seat frees up. Settings: alert/config.json.
+# Switches itself off after the journey's online booking closes.
 
 on:
   schedule:
@@ -13,7 +13,7 @@ on:
     paths: ['alert/**', '.github/workflows/seat-alert.yml']
 
 permissions:
-  contents: write # commit debug snapshots of the UTC page back to the branch
+  contents: write # commit debug snapshots of UTC's pages back to the branch
   actions: write # disable this workflow once the journey date has passed
 
 concurrency:
@@ -23,7 +23,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: alert
@@ -33,13 +33,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: alert/package-lock.json
-
-      - name: Install
-        run: npm ci --no-audit --no-fund
-        env:
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' # uses the Google Chrome already on the runner
 
       - name: Restore state
         uses: actions/cache/restore@v4
@@ -51,9 +44,8 @@ jobs:
       - name: Check seats
         id: check
         env:
-          BROWSER_CHANNEL: chrome
-          # scheduled runs check twice, ~2.5 minutes apart, to cover GitHub's schedule gaps
-          CHECKS_PER_RUN: ${{ github.event_name == 'schedule' && '2' || '1' }}
+          # scheduled runs check 3 times, ~100 s apart, so there is a check about every 2 minutes
+          CHECKS_PER_RUN: ${{ github.event_name == 'schedule' && '3' || '1' }}
         run: node check.js
 
       - name: Save state

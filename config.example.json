@@ -1,0 +1,33 @@
+{
+  "startUrl": "https://utconline.uk.gov.in/",
+
+  "journey": "Anand Vihar (Delhi) -> Pithoragarh, 24 Dec 2026, 8:00 PM bus",
+  "serviceMatch": "\\b20[:.]00\\b|\\b0?8[:.]00\\s*(PM|P\\.M\\.)",
+  "destinationMatch": "PITHORAGARH",
+
+  "seatsWanted": 1,
+  "pollSeconds": 60,
+  "stopAt": "2026-12-24T19:30:00+05:30",
+
+  "autoHold": true,
+  "autoProceedToPayment": true,
+  "avoidLadiesSeats": true,
+  "boardingPointMatch": "ANAND VIHAR",
+
+  "passengers": [
+    { "name": "YOUR FULL NAME", "age": 30, "gender": "M" }
+  ],
+  "contact": { "mobile": "", "email": "" },
+
+  "ntfyTopic": "",
+
+  "browserChannel": "chrome",
+
+  "selectors": {
+    "refreshButton": "",
+    "serviceRow": "",
+    "openSeatLayoutButton": "",
+    "availableSeat": "",
+    "proceedButton": ""
+  }
+}

@@ -1,0 +1,84 @@
+name: UTC seat alert
+
+# Checks the free seats of one UTC bus every few minutes and pushes a phone alert (ntfy)
+# when a seat frees up. Settings live in alert/config.json. It switches itself off after
+# the journey's online booking closes.
+
+on:
+  schedule:
+    - cron: '*/5 * * * *' # GitHub's shortest interval; runs can start a few minutes late
+  workflow_dispatch:
+  push:
+    branches: ['main', 'claude/utc-pathik-seat-monitor-jupgjy']
+    paths: ['alert/**', '.github/workflows/seat-alert.yml']
+
+permissions:
+  contents: write # commit debug snapshots of the UTC page back to the branch
+  actions: write # disable this workflow once the journey date has passed
+
+concurrency:
+  group: utc-seat-alert
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: alert
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: alert/package-lock.json
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' # uses the Google Chrome already on the runner
+
+      - name: Restore state
+        uses: actions/cache/restore@v4
+        with:
+          path: alert/.state
+          key: utc-state-${{ github.run_id }}
+          restore-keys: utc-state-
+
+      - name: Check seats
+        id: check
+        env:
+          BROWSER_CHANNEL: chrome
+          # scheduled runs check twice, ~2.5 minutes apart, to cover GitHub's schedule gaps
+          CHECKS_PER_RUN: ${{ github.event_name == 'schedule' && '2' || '1' }}
+        run: node check.js
+
+      - name: Save state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: alert/.state
+          key: utc-state-${{ github.run_id }}
+
+      - name: Publish debug snapshots
+        if: always() && (github.event_name != 'schedule' || steps.check.outputs.publish == 'true')
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A debug
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -q -m "Seat check snapshot (${{ github.event_name }})"
+          for i in 1 2 3; do
+            git pull -q --rebase && git push -q && exit 0
+            sleep 5
+          done
+          exit 1
+
+      - name: Switch off after the journey date
+        if: steps.check.outputs.expired == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow disable "${{ github.workflow }}" --repo "${{ github.repository }}"

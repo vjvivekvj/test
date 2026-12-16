@@ -1,5 +1,3 @@
 node_modules/
-browser-profile/
-snapshots/
-config.json
+alert/.state/
 *.zip

@@ -1,0 +1,17 @@
+{
+  "journey": "UTC 8:00 PM bus, Anand Vihar (Delhi) to Pithoragarh, Thu 24 Dec 2026",
+  "url": "https://www.utconline.uk.gov.in/SeatAvailabilityy.aspx",
+  "clickUrl": "https://utconline.uk.gov.in/",
+
+  "from": { "search": "ANAND VIHAR", "match": ["ANAND\\s*VIHAR", "DELHI"] },
+  "to": { "search": "PITHORAGARH", "match": ["PITHORAGARH"] },
+  "date": "2026-12-24",
+  "departure": { "label": "8:00 PM", "match": "\\b20[:.]00\\b|\\b0?8[:.]00\\s*(PM|P\\.M\\.)" },
+  "seatsWanted": 1,
+
+  "ntfyTopic": "utc-pith-u47pk5jpph6q",
+
+  "checksPerRun": 2,
+  "gapSeconds": 150,
+  "stopAfter": "2026-12-24T19:30:00+05:30"
+}

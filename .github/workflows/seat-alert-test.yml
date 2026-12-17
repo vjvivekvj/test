@@ -1,0 +1,40 @@
+name: UTC seat alert - test
+
+# Manual only (Actions tab -> "UTC seat alert - test" -> Run workflow).
+# Runs the same checker once against a bus of the same night that has free seats
+# (test/sample-config.json), so a real "SEAT FREE: TEST ..." push arrives on your phone.
+# It uses throwaway state and commits nothing, so the real alert is not affected.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-alert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: alert
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check the 6:30 PM bus and send a test alert
+        env:
+          ALERT_CONFIG: ${{ github.workspace }}/test/sample-config.json
+          STATE_DIR: ${{ runner.temp }}/test-state
+          DEBUG_DIR: ${{ runner.temp }}/test-debug
+          CHECKS_PER_RUN: '1'
+        run: |
+          # Start as "already running, bus full, today's daily push sent", so the only
+          # push is the urgent SEAT FREE one.
+          mkdir -p "$STATE_DIR"
+          echo "{\"started\":true,\"lastStatus\":\"full\",\"lastSeats\":0,\"lastHeartbeatDay\":\"$(TZ=Asia/Kolkata date +%Y-%m-%d)\"}" > "$STATE_DIR/state.json"
+          node check.js
+          node -e 'const r = require(process.argv[1]); if (r.status !== "available") { console.log("::error::the test bus did not show free seats: " + r.status); process.exit(1); }' "$DEBUG_DIR/result.json"

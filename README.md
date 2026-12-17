@@ -23,6 +23,10 @@ Watches the full **8:00 PM UTC Smart AC Non Stop bus (612I1345), Delhi Anand Vih
 2. Tap **+**, enter the topic `utc-pith-u47pk5jpph6q`, and subscribe. Keep the default server, ntfy.sh.
 3. Optional (Android): in the topic's settings, let urgent pushes override Do Not Disturb.
 
+## Test alert
+
+To check that alerts reach your phone, open the repo's **Actions** tab, pick **UTC seat alert - test** and click **Run workflow**. It checks the 6:30 PM ordinary bus on the same night, which has free seats. Within about a minute you get **"SEAT FREE: TEST - 6:30 PM bus, not your 8 PM bus"**. The test leaves the real alert's state alone.
+
 ## How a check works
 
 `alert/check.js` makes the same three requests UTC's home-page search does:

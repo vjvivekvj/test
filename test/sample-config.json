@@ -1,0 +1,20 @@
+{
+  "journey": "6:30 PM ordinary bus to Pithoragarh, 24 Dec (TEST - not your 8 PM bus)",
+  "site": "https://utconline.uk.gov.in/",
+  "clickUrl": "https://utconline.uk.gov.in/",
+  "from": "DELHI ANANDVIHAR (DELHI)",
+  "to": "PITHORAGARH (UTTARAKHAND)",
+  "date": "24/12/2026",
+  "service": {
+    "id": "123I230",
+    "departure": "06:30 PM",
+    "type": "ORDINARY",
+    "label": "TEST - 6:30 PM bus, not your 8 PM bus"
+  },
+  "seatsWanted": 1,
+  "ntfyTopic": "utc-pith-u47pk5jpph6q",
+  "checksPerRun": 1,
+  "gapSeconds": 1,
+  "repeatAlertMinutes": 10,
+  "stopAfter": "2026-12-24T19:30:00+05:30"
+}

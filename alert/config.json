@@ -16,7 +16,7 @@
 
   "ntfyTopic": "utc-pith-u47pk5jpph6q",
 
-  "checksPerRun": 3,
+  "checksPerRun": 6,
   "gapSeconds": 100,
   "repeatAlertMinutes": 10,
   "stopAfter": "2026-12-24T19:30:00+05:30"

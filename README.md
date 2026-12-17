@@ -2,7 +2,7 @@
 
 Watches the full **8:00 PM UTC Smart AC Non Stop bus (612I1345), Delhi Anand Vihar → Pithoragarh, Thu 24 Dec 2026**. When a seat frees up, it sends an **urgent push to your phone**, so you can book it in the Pathik app.
 
-- Runs on GitHub's servers about every 2 minutes. Nothing runs on your phone or computer.
+- Runs on GitHub's servers, checking about every 2 minutes. Nothing runs on your phone or computer.
 - Uses UTC's public bus search on utconline.uk.gov.in, so it needs no login.
 - Alert only: it never books or pays.
 
@@ -15,6 +15,7 @@ Watches the full **8:00 PM UTC Smart AC Non Stop bus (612I1345), Delhi Anand Vih
 | UTC seat alert is running | once, after the first successful check; also lists the other buses that night |
 | Still watching | once a day, after 9 AM, with the other buses' seat counts |
 | UTC seat alert cannot read the seats | 3 bad checks in a row, so a broken monitor never looks like a full bus |
+| UTC seat alert may stop | GitHub refused to queue the next run (rare) |
 | UTC seat alert stopped | after online booking closes on the 24th; the job then switches itself off |
 
 ## Phone setup (2 minutes)
@@ -39,7 +40,7 @@ From the results it reads each bus's hidden fields: service id, departure, and w
 
 UTC's server sometimes doesn't answer: there were 3 timeouts in about 65 checks on 16 Dec. In that case the check waits 15 seconds and tries once more. You only get the "cannot read the seats" push after 3 failed checks in a row.
 
-`.github/workflows/seat-alert.yml` runs it every 5 minutes, three checks per run. GitHub sometimes starts runs a few minutes late.
+`.github/workflows/seat-alert.yml` runs back to back. Each run first queues the next one, then checks 6 times about 100 seconds apart (about 10 minutes). GitHub holds the queued run until the current one ends, then starts it. That is a check about every 2 minutes, around the clock, without depending on GitHub's scheduler. GitHub's scheduler started no runs at all here on 17 Dec, and it is often late even when it works. It now runs only every 30 minutes, as a backup that restarts the chain if it ever stops.
 
 When something changes (first run, failure, recovery, seat found), the job commits the HTML it got from UTC to `alert/debug/`. If UTC changes its site, that shows what changed.
 
@@ -56,7 +57,7 @@ NODE_USE_ENV_PROXY=1 node alert/check.js   # behind an HTTPS proxy (Node >= 22.2
 
 ## Stop it early
 
-GitHub → this repo → **Actions** → *UTC seat alert* → **⋯** → *Disable workflow*.
+GitHub → this repo → **Actions** → *UTC seat alert* → **⋯** → *Disable workflow*. A run that is already queued may still start once. After that, the chain stops.
 
 ## Tests
 

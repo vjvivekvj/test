@@ -2,13 +2,15 @@ name: UTC seat alert
 
 # Checks the free seats of one UTC bus on utconline.uk.gov.in (public search, no login) and
 # pushes a phone alert through ntfy when a seat frees up. Settings: alert/config.json.
-# Switches itself off after the journey's online booking closes.
+#
+# Runs back to back. Each run first queues the next run, which waits (pending) until this
+# run ends, then checks 6 times about 100 s apart. GitHub's own schedule is only a backup
+# that restarts the chain if it ever stops. Switches itself off once the journey's online
+# booking has closed.
 
 on:
   schedule:
-    # Every 5 minutes (GitHub's shortest interval), at minutes 2, 7, 12 ... to stay off the
-    # top of the hour, when GitHub delays or drops scheduled runs most. Runs can start late.
-    - cron: '2-59/5 * * * *'
+    - cron: '17,47 * * * *' # backup only; GitHub may start these late or skip them
   workflow_dispatch:
   push:
     branches: ['main', 'claude/utc-pathik-seat-monitor-jupgjy']
@@ -16,16 +18,16 @@ on:
 
 permissions:
   contents: write # commit debug snapshots of UTC's pages back to the branch
-  actions: write # disable this workflow once the journey date has passed
+  actions: write # queue the next run; switch the workflow off after the journey
 
 concurrency:
   group: utc-seat-alert
-  cancel-in-progress: false
+  cancel-in-progress: false # one run at a time; a newly queued run replaces an older queued one
 
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: alert
@@ -35,6 +37,26 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Queue the next run
+        # Done before checking, so the chain keeps going even if this run fails later.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(node -p "Date.now() < Date.parse(require('./config.json').stopAfter)")" != "true" ]; then
+            echo "Online booking for the journey has closed: not queueing another run."
+            exit 0
+          fi
+          for i in 1 2 3; do
+            gh workflow run seat-alert.yml --ref "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" && exit 0
+            sleep 10
+          done
+          topic=$(node -p "require('./config.json').ntfyTopic")
+          curl -s -H "Title: UTC seat alert may stop" -H "Priority: 4" -H "Tags: warning" \
+            -d "GitHub refused to queue the next check run. If no 'Still watching' push arrives by 9 AM tomorrow, check the Pathik app yourself." \
+            "https://ntfy.sh/$topic" > /dev/null
+          exit 1
 
       - name: Restore state
         uses: actions/cache/restore@v4
@@ -46,8 +68,8 @@ jobs:
       - name: Check seats
         id: check
         env:
-          # scheduled runs check 3 times, ~100 s apart, so there is a check about every 2 minutes
-          CHECKS_PER_RUN: ${{ github.event_name == 'schedule' && '3' || '1' }}
+          # A push (code change) runs one quick check; every other run uses checksPerRun from config.json.
+          CHECKS_PER_RUN: ${{ github.event_name == 'push' && '1' || '' }}
         run: node check.js
 
       - name: Save state
@@ -58,7 +80,8 @@ jobs:
           key: utc-state-${{ github.run_id }}
 
       - name: Publish debug snapshots
-        if: always() && (github.event_name != 'schedule' || steps.check.outputs.publish == 'true')
+        # Only when something changed (first run, failure, recovery, seat found) or after a code change.
+        if: always() && (github.event_name == 'push' || steps.check.outputs.publish == 'true')
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

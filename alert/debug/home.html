@@ -1,0 +1,1763 @@
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head><title>
+	StarBus* | UTC Online 4.0
+</title><meta name="google-site-verification" content="yPI_Oj4-EoFhZWL_wFJSV6OoioK9MgMccF0AG7zIcBI" /><meta charset="utf-8" /><link rel="icon" type="image/ico" href="images/utclogo1.png" /><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" /><meta name="description" content="UTC bus booking , Uttarakhand Transport Corporation , Uttarakhand bus booking , Uttarakhand online ticket booking ,  Uttarakhand bus ticket booking, online bus tickets Uttarakhand, affordable bus fares, Uttarakhand bus services, buses for uttarakhand, Online bus ticket booking , Book bus tickets online , Bus ticket booking system , Affordable bus tickets online , Online booking for  buses , Best bus booking websites " /><meta name="keywords" content="UTC, Utc Bus Booking, Uttarakhand bus, Uttarakhand bus online booking, online bus ticket booking, bus booking, volvo ac bus booking, bus ticket booking, bus tickets , Dehradun to Delhi , Delhi to Dehradun , Dehradun to Ghaziabad , Dehradun to Haldwani , Haldwani to Dehradun , Ghaziabad to Dehradun , Dehradun to Chandigarh , Chandigarh to Dehradun , UTC bus booking , Uttarakhand Transport Corporation , Uttarakhand bus booking , Uttarakhand online ticket booking ,  Uttarakhand bus ticket booking, online bus tickets Uttarakhand, affordable bus fares, Uttarakhand bus services, buses for uttarakhand , bus ticket booking, online bus tickets, fast bus booking, easy bus booking, cheap bus tickets, minimal steps bus tickets , instant bus confirmation" /><meta name="author" content="UTC" /><meta http-equiv="refresh" content="600" /><meta http-equiv="X-UA-Compatible" content="IE=edge,11,EmulateIE11,10,EmulateIE10,9,EmulateIE9,8" /><link href="new/css/fonts.css" rel="stylesheet" /><link rel="stylesheet" href="new/css/open-iconic-bootstrap.min.css" /><link rel="stylesheet" href="new/css/animate.css" /><link href="assets/font-awesome/css/font-awesome.css" rel="stylesheet" /><link rel="stylesheet" href="new/css/owl.carousel.min.css" /><link rel="stylesheet" href="new/css/owl.theme.default.min.css" /><link rel="stylesheet" href="new/css/magnific-popup.css" /><link rel="stylesheet" href="new/css/aos.css" /><link rel="stylesheet" href="new/css/ionicons.min.css" /><link rel="stylesheet" href="new/css/bootstrap-datepicker.css" /><link rel="stylesheet" href="new/css/jquery.timepicker.css" /><link rel="stylesheet" href="new/css/flaticon.css" /><link rel="stylesheet" href="new/css/icomoon.css" /><link rel="stylesheet" href="new/css/style.css" /><link href="style.css" rel="stylesheet" />
+
+    <script src="NewAssets/js/jquery-min.js"></script>
+    <script src="assets/js/jqueryuimin.js"></script>
+    <link href="assets/css/UIMin.css" rel="stylesheet" />
+    <script src="assets/download_jquery-confirm.min.js"></script>
+    <link href="assets/download_jquery-confirm.min.css" rel="stylesheet" />
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $.noConflict();
+            SearchText();
+            // DetectAndServe();
+        });
+        function SearchText() {
+            $('#tbFrom').autocomplete({
+                minLength: 1,
+                source: function (request, response) {
+                    $.ajax({
+                        type: "POST",
+                        contentType: "application/json; charset=utf-8",
+                        url: "home.aspx/GetStation",
+                        data: "{'empName':'" + request.term + "','flag':'F','Othervalue':'" + $("#tbTo").val() + "'}",
+                        dataType: "json",
+                        success: function (data) {
+                            response(data.d);
+                        },
+                        error: function (result) {
+                        }
+                    });
+                }
+            });
+            $("[id$=tbTo]").autocomplete({
+                minLength: 1,
+                source: function (request, response) {
+                    $.ajax({
+                        type: "POST",
+                        contentType: "application/json; charset=utf-8",
+                        url: "home.aspx/GetStation",
+                        data: "{'empName':'" + request.term + "','flag':'T','Othervalue':'" + $("#tbFrom").val() + "'}",
+                        dataType: "json",
+                        success: function (data) {
+                            response(data.d);
+                        },
+                        error: function (result) {
+                        }
+                    });
+                }
+            });
+            var NoOfTraveler = ["1", "2", "3", "4", "5", "6"];
+            $('#tbNoOfTraveler').autocomplete({
+                source: NoOfTraveler,
+                minLength: 0
+            }).focus(function () {
+                $(this).autocomplete("search", "");
+            });
+            $('#tbNoOfTraveler').on('keypress', function (e) {
+                var charCode = e.which || e.keyCode;
+                var charStr = String.fromCharCode(charCode);
+                if (!/[1-6]/.test(charStr)) {
+                    e.preventDefault(); // block input if not 1–6
+                }
+            });
+
+        }
+    </script>
+    <style>
+        body {
+            touch-action: manipulation;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        ul li {
+            display: inline;
+        }
+
+        .modalBackground {
+            background-color: black;
+            opacity: 0.6;
+        }
+
+        .ftco-footer {
+            padding: 2em 0;
+            font-size: 10pt;
+            margin-bottom: -50px;
+        }
+
+        .block-23 ul li .icon {
+            width: 20px;
+            font-size: 18px;
+            padding-top: 0px;
+            color: white;
+        }
+
+        .block-23 ul li, .block-23 ul li > a {
+            margin-bottom: 7px;
+        }
+
+        #myBtn {
+            display: none;
+            position: fixed;
+            bottom: 10px;
+            right: 30px;
+            z-index: 99;
+            font-size: 18px;
+            border: none;
+            outline: none;
+            background-color: #1089ff;
+            color: white;
+            cursor: pointer;
+            padding: 10px 18px;
+            border-radius: 50%;
+            font-weight: bold;
+        }
+
+            #myBtn:hover {
+                background-color: #555;
+            }
+    </style>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        .mySlides {
+            display: none;
+        }
+        /* Slideshow container */
+        .slideshow-container {
+            max-width: 1000px;
+            position: relative;
+            margin: auto;
+        }
+
+        /* Next & previous buttons */
+        .prev, .next {
+            cursor: pointer;
+            position: absolute;
+            top: 50%;
+            width: auto;
+            padding: 16px;
+            margin-top: -22px;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            transition: 0.6s ease;
+            border-radius: 0 3px 3px 0;
+            user-select: none;
+        }
+
+        .prev {
+            left: 0;
+        }
+
+        /* Position the "next button" to the right */
+        .next {
+            right: 0;
+            border-radius: 3px 0 0 3px;
+        }
+
+        .text {
+            left: 0;
+        }
+
+        /* On hover, add a black background color with a little bit see-through */
+        .prev:hover, .next:hover {
+            background-color: rgba(0,0,0,0.8);
+        }
+
+        /* Caption text */
+        .text {
+            color: black;
+            font-size: 15px;
+            padding: 0px;
+            bottom: 8px;
+            width: 100%;
+            text-align: justify;
+        }
+
+        /* Number text (1/3 etc) */
+        .numbertext {
+            color: #f2f2f2;
+            font-size: 12px;
+            padding: 8px 12px;
+            position: absolute;
+            top: 0;
+        }
+
+
+        /* The dots/bullets/indicators */
+        .dot {
+            cursor: pointer;
+            height: 15px;
+            width: 15px;
+            margin: 0 2px;
+            background-color: #bbb;
+            border-radius: 50%;
+            display: inline-block;
+            transition: background-color 0.6s ease;
+        }
+
+        /*  .active, .dot:hover {
+                background-color: #717171;
+            }*/
+
+        /* Fading animation */
+        .fade {
+            animation-name: fade;
+            animation-duration: 2.5s;
+        }
+
+        @keyframes fade {
+            from {
+                opacity: .4;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* On smaller screens, decrease text size */
+        @media only screen and (max-width: 300px) {
+            .prev, .next, .text {
+                font-size: 11px;
+            }
+        }
+
+        .dropdown-toggle {
+            color: #ffffff;
+        }
+
+        .ftco-navbar-light.scrolled .dropdown-toggle {
+            color: #000000 !important;
+        }
+
+        .ui-autocomplete-loading {
+            background: url('new/css/ajax-loader.gif') no-repeat right center !important;
+        }
+
+
+        @media (max-width: 991.98px) {
+            .slider-text {
+                height: 450px;
+            }
+        }
+    </style>
+
+    <script>
+        function getMobileOperatingSystem() {
+            var userAgent = navigator.userAgent || navigator.vendor || window.opera;
+
+            // Windows Phone must come first because its UA also contains "Android"
+            if (/windows phone/i.test(userAgent)) {
+                return "Windows Phone";
+            }
+
+            if (/android/i.test(userAgent)) {
+                return "Android";
+            }
+
+            // iOS detection from: http://stackoverflow.com/a/9039885/177710
+            if (/iPad|iPhone|iPod/.test(userAgent) && !window.MSStream) {
+                return "iOS";
+            }
+
+            return "unknown";
+        }</script>
+
+    <script>
+        function DetectAndServe() {
+            let os = getMobileOperatingSystem();
+            if (os == "Android") {
+                document.getElementById('a_playstore').style.display = "";
+                document.getElementById('a_appstore').style.display = "none";
+                $find("mpFirst").show();
+            } else if (os == "iOS") {
+                document.getElementById('a_playstore').style.display = "none";
+                document.getElementById('a_appstore').style.display = "";
+                $find("mpFirst").show();
+            }
+        }
+    </script>
+
+    <style>
+        input[type="radio"] {
+            transform: scale(1.5); /* Increase to 150% */
+            margin-right: 2px;
+            accent-color: #01d28e;
+        }
+.mySlides {
+            width: 100%;
+            max-width: 100vw;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+
+            .mySlides img {
+                width: 100%;
+                height: auto;
+                max-height: 40vh;
+                object-fit: contain;
+                border-width: 0;
+                min-width: auto; 
+            }
+
+            .mySlides p {
+                margin: 0.5em 0;
+                word-wrap: break-word;
+            }
+
+    </style>
+    <!-- Google tag (gtag.js) 
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-TJF6W88V6P"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+
+        gtag('config', 'G-TJF6W88V6P');
+    </script>
+   -->
+<link href="/WebResource.axd?d=Fzh_O0lahIvYU3TIxdaezE4KNGlPkBprUSvANTtyL9SBJGlwtEvULBr3wQEz4o7T4CR10i5WCmx4iMp9y7rIEXizOLh_eajxgVNk_Jl4HWbVSG5usq3JKv2A0gayH65T1t4-0CAFCt4l-ypmqK9dj5Hpj2I1&amp;t=636230591180000000" type="text/css" rel="stylesheet" /><link href="/WebResource.axd?d=d1F5b8RYrhOJAJiBDrftXf17Od0C4yeh-d3u7Uq1nRPeamm983xkJLDEGks05nC8r_VOAdvpfsiMmS6wtQhnRgzU1xDJvopKNYnnMkPLubr-GAsfHSuYYIG1CaYBzFNYHThZ0XgEoWslTVnoxfgeHsudT201&amp;t=636230591180000000" type="text/css" rel="stylesheet" /></head>
+<body>
+    <form name="form1" method="post" action="./" id="form1">
+<div>
+<input type="hidden" name="__EVENTTARGET" id="__EVENTTARGET" value="" />
+<input type="hidden" name="__EVENTARGUMENT" id="__EVENTARGUMENT" value="" />
+<input type="hidden" name="__LASTFOCUS" id="__LASTFOCUS" value="" />
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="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" />
+</div>
+
+<script type="text/javascript">
+//<![CDATA[
+var theForm = document.forms['form1'];
+if (!theForm) {
+    theForm = document.form1;
+}
+function __doPostBack(eventTarget, eventArgument) {
+    if (!theForm.onsubmit || (theForm.onsubmit() != false)) {
+        theForm.__EVENTTARGET.value = eventTarget;
+        theForm.__EVENTARGUMENT.value = eventArgument;
+        theForm.submit();
+    }
+}
+//]]>
+</script>
+
+
+<script src="/WebResource.axd?d=mNxzuTxqO92tEgg-6zMOcxthl_XL9SHq2CfmabP1jK5RRa5paoSD_PDz_h6D6-pbKMHelf9cWDBPdicnPTz5kVUSJ3k1&amp;t=638901971280000000" type="text/javascript"></script>
+
+
+<script src="/ScriptResource.axd?d=7USJIZqBMoP8G1z1mSoi5bAMCg2cGtcFo34gWqlt3VQzQWSxRtqmnlJ8GEAzRNyWpN_q3jYUqoaDP4BhgiKp1B8a-HcrSgwFzdVaBfypvNF-IYj4JC7iJn6ePRFNcWLtHcBGk-p92IZEnf7JxZKv2BYJdsE1&amp;t=32e5dfca" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=-GtoyXdM5YqVFZVxrdJg7UaseOaE9f7FzSGm9ftTP-0uRrxMfuQ2Q1NhBZCvi4TqVl08HBToTTcMDlnz_L4qL10Qz3AaPDJbIR7R4BWsO32eKpcW3yfb4-5HQgA7C_0kJ3h4TSz8oSNA_tkEowbSQgKgJBmWHEBMHb3eiIIMPeYwZvBX0&amp;t=32e5dfca" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=COze2sEDd8xY1NV5nsI282nLoUJc6kZTfa2cj28JTDUsH5RKXm5dGGQ4b1JwOPkItuzv0fqpX4FTY1xxY259gHbKVlluKTVI-m2w4kJFFHulwmgxJiLFC-AnYGd8epeHWrFozg2&amp;t=fffffffff65665cf" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=bPZUOSDM3j6cI2L8Tmt0CqjBPmy-mAxOw2CLCJNRh5YBajsPqEosQ-Ts3QZBHFdpkU2OoMIZosy4Vr1rWPgMkpF2QNhrnenCfv_ErUc0v6L3z_b5YBS4YPGlhLbA6bQsK-wDNg2&amp;t=fffffffff65665cf" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=X8-5UD6lk7p1HaRp6V6hOUMIlBMJo_xpGl9935dh9-mKmUm8FYG8UAAYHIUufr-zRb9HRuyAFVjXjOtmmk4MMhgaLzLy_MbxhbQtrRQF-wjNJOi40&amp;t=fffffffff65665cf" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=oLntmTKoa7JFLxhk0-f2HWvlKqb9a0F3fddDsg7_dMALIRlazEUe-E0j0D-NxkZ032bSStpR7v0qLASIXTMfbOSGsaWs0hlm2juk7lw6gowi_xCy0&amp;t=fffffffff65665cf" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=MpNKvNWKffO2K-o6dh1yXvz_kWXqtrnd_6Y_p8YtuDjJHZ-X-u21j7-8ZY93o6EKPGA4GENPWPK4HQeI1D20S0j9Mc_w0HqpKMDgBgyLQZyLJqjO0&amp;t=fffffffff65665cf" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=ECgt12VMzLTR8xYfljXLkuHAb5Exg00sEcDB60caFi5kntCBc6iMbwxAL7xjGaIjOgpllHgNBtxQ9Pk-nLEt2-ddjKtXHPfpkKJSiDlB7CIZ7lp00&amp;t=fffffffff65665cf" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=XKg2INGBYa3_WpvR8bKt4ApKZ90r8RZz8eaDKMfCB2W9aPvAOmZKDMDeRSCF_2NzRKvso1LB636poLtciqL8Iej_VSgB4PjKgsPUenrjM9NGSfT-0&amp;t=fffffffff65665cf" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=RRQEJmae7KqHhjtz4LEePG5GRP8sBnMRfyPnkCJ6OdflmQ61PV3bRENC_ydG9tUn-Aopnx8vKamj1i0yYfbwRv0Xm5JMOYgpz6YLpWt8uo8ZVloL0&amp;t=fffffffff65665cf" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=AV4TDZKGsRvrdTxRJn2mom0OLTm-AoHll4ZVB5ACVI9PwGfk5yIhEt0eyH2xcfQAmbIEwn4c_NTEpvoUTVatXIl0GqEa_ORjiqoJUzDM2tdrm_YuQPWtKlienUZz5IJ1mcVInQ2&amp;t=fffffffff65665cf" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=NjKXc8M5qUFg9UYKSo3Fd1AseCkpskJPvfXmd7prBmrm4XBShX25Mavr5nTcdTSD7zB3al_oq8uJngjb0MvjQxhRFamf2-fjqyFtsC4BDMfC3hCf0&amp;t=fffffffff65665cf" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=zXP0KkCR7jRmX0m9-V8ZPH0uGIkv7R7kT1ziFS_6kMXJnAFXITULAXOtMIGLktE9ZwJLxYWqQT4JXMsdNFemM9ALqJ8gUfDxlaoNbR1YpoDjR9j40&amp;t=fffffffff65665cf" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=ULcKMdXS6JoC5VeAgH4C3YYy4glyVqGpMWpeIsEYDAltuqf6ccRA0ckz28g2rJXeVZhWWTpdrnSV9FRts4HLcb-u1ae_-sC-WDV36FWHVSXOtq4QmYG0YyfwrqhYgtMUeUU_vg2&amp;t=fffffffff65665cf" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=D0XoMtb-ztLPz6f1XOgd-YwV_Uysa-wzSnqAogoVWzFul8FHyM0RypWqWHG_UGG7YA3H6TFa42RSh6_PnOaS8bDJ6zfw3WtsF-6miA0o7P8VrXt90&amp;t=fffffffff65665cf" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=Ud7FSoRpdKxlBbP4oJSAnzSQcAH-byul0KjXCjwKhhdsrGQqJP6VMgV-IynCLUA8yh4jxXrHVOKvtSVjeoZozDbI6ASB3orkr5bb9xUaAPQnLIOw0&amp;t=fffffffff65665cf" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=CcpmepHe638yjn1A2_oUIkzUk3uro9ZOtgu_KgAIDcXsoVd7IrkEFrf4BStbabLvUHE0SeXPyPC9TFKR55YGRYNLSw9E8N4Bp8KRGvoWmR2YSusG0&amp;t=fffffffff65665cf" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=5kUF4yTYU_qYT4ngGYozgIZ4ctylUJ8fnk4DdVYljDHTWMHhX0dvK5Dkg44vcVLixQtSjm0Sz4AHOmrPCoeUlx7BV40fZ8WvNm_RQchUDG4OZv0y0&amp;t=fffffffff65665cf" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=EPuxs99vFJLKKVl6lf2-0vcqFsFyHVD1ayZXCNeVTyM5bTPrDOnJmw7FgcgBm4BWgPb3gNc74alWwzmWS6_UqzTQfG2lVesI9rH8c8n17vowwfPioW-Wo7CtoQ__pSEKM6PLKQ2&amp;t=fffffffff65665cf" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=OcT_bHDx-mn2Fi3W44Y7_-1vHuzq4kXpAxbAELWOm0nvqmN750dd8jUW5H4knJRKF86UzBaQHWY4fPZpkiVLwkN54olJ9cDLD61hu9EDVUS4tRzc0&amp;t=fffffffff65665cf" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=e9ug13vL2m8mdWWG6m32ZRgTxd15f61CkdXKRsS5NjPJgmjuTRf5CaGIrO532568HGB-T3VHzUMlSAh4qcb7Wy58YcLCn5n78D_F6TF5i48_ciL30&amp;t=fffffffff65665cf" type="text/javascript"></script>
+<div>
+
+	<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="8D0E13E6" />
+	<input type="hidden" name="__SCROLLPOSITIONX" id="__SCROLLPOSITIONX" value="0" />
+	<input type="hidden" name="__SCROLLPOSITIONY" id="__SCROLLPOSITIONY" value="0" />
+	<input type="hidden" name="__VIEWSTATEENCRYPTED" id="__VIEWSTATEENCRYPTED" value="" />
+	<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="TKE+J4/nK70ccTRzXarP9tZYFnLBrszxgSOqu+XC/IhOX9h9GbpefMjod85Ksy/3RgoynrwleVvAbaQlH6lmOF6fe+MKMAQwveZym3QdEA/6LOm+PkN2M5Qvf8LXfK45Lehzinsfw+xrxD6WxNGgkh2poNUPMwoqYOFFqyvSmE2DFfBb9GML96NPHknxOnYWhmOBaenlcPaS8y5R4hl7x8R783ndRt3HGxJRQAcAfK0sxSr7oZlU53Rw4dnAoAdo4jnpCn5g2BLEvAXN+k1i4Dk3ojM+98eH3B8rhPYzof1NCJMrCInPDGE/coSVJr1f3EswWWz5bBqmH2ZOFVzRuhgu2XfHFO5+uziOmVD3EJAJU79tbdtz1ItVrytZEeVA3/Qjom5G+oqC03oLshv+stqxTHf88Fgvm1GnPYjRWE5Mi4AQ8mRUEtdRfg4dqihOZpGxaXWMgjlstpF/4bFc91YZlVlVYtb8VF5awg5Lunjx18ObPQemjwQhwLcnHhDa9ufafOjaYJm2/gtFizOTa8s+51o3DvH5jTj2xH0j/+XfeoLm3Uje7Q4p1kb+FMzRoup1qBBp+omOk5OW/d5RnokHOavIXehh5Nr9z+LWJ3wj4RoV8igj1rM0w89TwZf+JgbXG8BQoRv1VJijXPA+KrmQKDdUa6M+/Sn3Fr57Oy4wzfz1OJur9cxvRGqz8WfcP34bJs/gOZn5uyW0LqAd+Zne7vnCVcHV82fFntT1EhO2iXbdCqcF4sDJ1kwVysiCsr2LXxwDbxyEMb24F41+E61gZBtGuMH/+cKg+BEFMz2RMT3428isvU4MeaIoQk21zGoaNv+wN+XGjv+Z1kkaKyiigwi8C2kLkPCpwPMLMyrkhgQTHpBVfh5c8xrUvqxMC/xWpd9b2gqGbhl7QqHmJhox/MdwRFPPk2bbb0r9d6t8TVptRUGNyr5XovjnaUezH0RbOLmcJmSGsplKLLElHa5GPpz/0kz4NjOY6N7P0uZ5j1NxdxzOzDJPUmtw66k7nJAOmoL4FIVb4I8KMTiu368G+ktpk8YcEa1aceNBnaMOk6Oh3CoDdAD0rx8nauKuY9Kdqp73NxryKztc7yU/k3UZKg0TDy6YKbFF8WPpTyYSZEo6rUXe4LNALCIgt+X0C7kDvMdIWpKT0KUFSWImVu4TWUW6L2z8QDyO+/oOMhctm0mon5LBN/O9yCTBrfhaGc5iNxL8qRANjQ1igmZzmTIyfhv0Bi74Nw4bSsgxIG8DRcoi5VKqnGtZm36W7dr7GQoB6ETr+uy7ey38piU9dUyIr3TndwF6XIYJh5POgAkQMTr48sDpCudzZw2nIVS2iW2C/0fqXxDYOmLiLkHUgz1oedIjY0uojzaph91hjK/1/034zNCCQq83Wncq/5cxCE5A/8+WNZUdYCpk0VivTBP8mf6nP7yMbNV2Gw1SF7TIHz9Q0wZA47GZR7F7b0LHu84RsQ==" />
+</div>
+        <script type="text/javascript">
+//<![CDATA[
+Sys.WebForms.PageRequestManager._initialize('ScriptManager1', 'form1', ['tUpdatePanel','','tUpdatePanel1',''], [], [], 90, '');
+//]]>
+</script>
+
+
+        <nav class="navbar navbar-expand-lg navbar-dark ftco_navbar bg-dark ftco-navbar-light" id="ftco-navbar">
+            <div class="container">
+                <div class="row">
+                    <div class="col-xs-auto navbar-brand m-0 pr-4" style="text-transform: none; border-right: 1px solid #858585;">
+                        <p>
+                            <span id="lblappname">StarBus*</span>
+                        </p>
+                    </div>
+                    <div class="col-xs pl-4">
+                        <img id="imgDeptLogo" src="Logo/logo_19.png" alt="UTC Department Logo" style="border-width:0px;height: 45px;" />
+                    </div>
+                    <div class="col-xs navbar-brand m-0 pl-3" style="line-height: 24px;">
+                        <span id="lblTitle">UTC Online</span>
+                        <p style="font-size: 11px; margin: 0px;">
+                            <span id="lblVersion">Ver 4.0</span>
+                        </p>
+                    </div>
+                </div>
+                <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#ftco-nav" aria-controls="ftco-nav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="oi oi-menu"></span>
+                    <span id="lblMenu1">Menu</span>
+                </button>
+                <div class="collapse navbar-collapse" id="ftco-nav">
+                    <ul class="navbar-nav ml-auto">
+                        <li class="nav-item active"><a href="home.aspx" class="nav-link">
+                            <span id="lblMenuHome">Home</span></a></li>
+                        <!--<li class="nav-item"><a href="about.html" class="nav-link">About</a></li>
+                            <li class="nav-item"><a href="services.html" class="nav-link">Services</a></li>
+                            <li class="nav-item"><a href="pricing.html" class="nav-link">Pricing</a></li>
+                            <li class="nav-item"><a href="car.html" class="nav-link">Cars</a></li>
+                            <li class="nav-item"><a href="blog.html" class="nav-link">Blog</a></li>
+                            <li class="nav-item"><a href="contact.html" class="nav-link">Contact</a></li>-->
+                        <li class="nav-item">
+                            <div class="btn-group nav-link">
+                                <a class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="cursor: pointer; background: transparent; border: none;">
+                                    <span id="lblMenuAboutUs">About Us</span>
+                                </a>
+                                <div class="dropdown-menu">
+                                    <a class="dropdown-item" href="AboutUTC.aspx" title="Click here to About Uttarakhand Transport Corporation">
+                                        <span id="lblMenuHistory">About UTC</span></a>
+                                    <a class="dropdown-item" href="route.aspx" title="Click here to Routes">
+                                        <span id="lblMenuRoutes">Routes</span></a>
+                                    <a class="dropdown-item" href="rti.aspx" title="Click here to RTI Manuals">
+                                        <span id="lblMenuRTI">RTI</span></a>
+                                    <a class="dropdown-item" href="PIOS_APIOS.aspx" title="Click here to PIOS/APIOS">
+                                        <span id="lblMenuPIOS">PIOS</span></a>
+                                    <a class="dropdown-item" href="actrules.aspx" title="Click here to Act & Rules">
+                                        <span id="Label3">Act & Rules</span></a>
+                                    <a class="dropdown-item" href="#ourMentors" title="Click here to our mentors">
+                                        <span id="lblMenuOurMentors">Our Mentors</span></a>
+                                    <div class="dropdown-divider"></div>
+                                    <a class="dropdown-item" href="Agents.aspx" title="Click here to authorized agents">
+                                        <span id="lblMenuAgents">Agents</span></a>
+                                    <a class="dropdown-item" href="BookingCounters.aspx" title="Click here to Booking Counters">
+                                        <span id="lblBookingCounters">Booking Counters</span></a>
+                                    <a class="dropdown-item" href="CommonServiceCentres.aspx" title="Click here to Common Service Centers">
+                                        <span id="lblCommonServiceCentres">Common Service Centers</span></a>
+
+                                    <div class="dropdown-divider"></div>
+                                    <a class="dropdown-item" href="TenderDetails.aspx" title="Click here to publish tenders">
+                                        <span id="lblMenuTender">Tender</span></a>
+                                    <a class="dropdown-item" href="ChartedBusBooking.aspx" title="Click here to Charted Bus Booking">
+                                        <span id="lblMenuChartedBusBooking">Charted Bus Booking</span></a>
+                                    <a class="dropdown-item" href="CourierBooking.aspx" title="Click here to Courier Booking">
+                                        <span id="lblMenuCourierBooking">Courier Booking</span></a>
+                                    
+                                    
+
+                                    <a class="dropdown-item" href="UnitFleet.aspx" title="Click here to Unitwise fleet" style="display: none">
+                                        <span id="lblMenuUnitwiseFleet">Unitwise fleet</span></a>
+                                    
+                                    <a class="dropdown-item" href="LabourWelfare.aspx" title="Click here to Labour Welfare">
+                                        <span id="lblMenuLabourWelfare">Labour Welfare</span></a>
+                                    <a class="dropdown-item" href="KeyStatistics.aspx" title="Click here to Key Statistics" style="display: none">
+                                        <span id="lblMenuKeyStatistics">Key Statistics</span></a>
+                                    <div class="dropdown-divider"></div>
+                                    <a class="dropdown-item" href="cancellationPolicy.aspx" title="Click here to Cancellation Policy">
+                                        <span id="lblcancpolicy">Cancellation Policy</span></a>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="nav-item">
+                            <div class="btn-group nav-link">
+                                <a class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="cursor: pointer; background: transparent; border: none;">
+                                    <span id="lblMenu">Any Query ?</span>
+                                </a>
+                                <div class="dropdown-menu">
+                                    <div class="dropdown-divider"></div>
+                                    <a class="dropdown-item" href="helpdesk.aspx">
+                                        <span id="lblMenuHelpdesk">Helpdesk</span></a>
+                                    <a class="dropdown-item" href="contactUs.aspx">
+                                        <span id="lblMenuContactUs">Contact Us</span></a>
+                                    <a class="dropdown-item" href="grievance.aspx">
+                                        <span id="lblMenuGrievance">Grievance</span></a>
+                                    <div class="dropdown-divider"></div>
+                                    
+                                    <a class="dropdown-item" href="faq.aspx">
+                                        <span id="lblMenuFAQ">FAQ</span></a>
+                                </div>
+                            </div>
+                        </li>
+                        
+
+                        <li class="nav-item">
+                            <div class="btn-group nav-link">
+                                <a class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="cursor: pointer; background: transparent; border: none;">
+                                    <span id="Label6">Online Service</span>
+                                </a>
+                                <div class="dropdown-menu">
+                                    <a class="dropdown-item" href="bookTicket.aspx">Search & Book</a>
+                                    <a class="dropdown-item" href="cancelTicket.aspx">Cancel Ticket</a>
+                                    <a class="dropdown-item" href="downloadTicket.aspx">PNR(Ticket) Status</a>
+                                    <a class="dropdown-item" href="timetable.aspx">Bus Timetable</a>
+                                    <div class="dropdown-divider"></div>
+                                    <a class="dropdown-item" href="busPass.aspx">Apply For Pass</a>
+                                    <a class="dropdown-item" href="busPass.aspx">Download Pass</a>
+                                    <div class="dropdown-divider"></div>
+                                    <a class="dropdown-item" href="AgentRegistrationForm.aspx">Apply For New Agent</a>
+                                    <a class="dropdown-item" href="OnlAgTrackApplication.aspx">Track Application Status</a>
+                                </div>
+                            </div>
+                        </li>
+
+                        <li class="nav-item">
+                            <div class="btn-group nav-link">
+                                <a class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="cursor: pointer; background: transparent; border: none;">
+                                    <span id="Label11">Login</span>
+                                </a>
+                                <div class="dropdown-menu">
+                                    <a class="dropdown-item" href="trvlLogin.aspx">
+                                        <span id="lblMenuTravellerLogin">Traveller Login</span></a>
+                                    <div class="dropdown-divider"></div>
+                                    <a class="dropdown-item" href="login.aspx">Department Login</a>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        <!-- END nav -->
+        <div class="hero-wrap ftco-degree-bg" id="topp" style="background-image: url('new/images/home.jpg');" data-stellar-background-ratio="0.5">
+            <div class="overlay"></div>
+            <div class="container">
+                <div class="row no-gutters slider-text justify-content-start align-items-center justify-content-center">
+                    <div class="col-lg-10 ftco-animate">
+                        <div class="text w-100 text-center mb-md-5 pb-md-5" style="margin-top: -50px;">
+                            <h1 class="mb-4">
+                                <span id="lblDeptName">Uttarakhand Transport Corporation</span></h1>
+                            <p style="font-size: 18px;">
+                                <span id="lblHeaderText2">One Portal for Travellers to avail online services related to Seat Booking, Bus Pass and many more</span>
+                            </p>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <section class="ftco-section ftco-no-pt bg-light">
+            <div class="container">
+                <div class="row no-gutters">
+                    <div class="col-md-12	featured-top">
+                        <div class="row no-gutters">
+                            <div class="col-md-4 align-items-center">
+                                <div class="request-form ftco-animate bg-primary">
+                                    <h2>
+                                        <span id="searchBook">Search & Book</span></h2>
+                                   <div class="form-group text-white mb-0">
+                                        <label class="custom-radio">
+                                            <input id="rbOneWay" type="radio" name="JourneyType" value="rbOneWay" checked="checked" />
+                                            <span class="radio-mark"></span>
+                                            One Way
+                                        </label>
+                                        <label class="custom-radio ml-3">
+                                            <input id="rbReturnTrip" type="radio" name="JourneyType" value="rbReturnTrip" onclick="javascript:setTimeout(&#39;__doPostBack(\&#39;rbReturnTrip\&#39;,\&#39;\&#39;)&#39;, 0)" />
+                                            <span class="radio-mark"></span>
+                                            Round Trip
+                                        </label>
+                                    </div>
+                                    <div class="form-group mb-2">
+                                        <span id="lblFromStationHeader" class="label font-weight-light mb-0" style="color: #fff; font-size: 12px; text-transform: uppercase;">From</span>
+                                        <input name="tbFrom" maxlength="50" id="tbFrom" title="From Station Name" class="form-control" type="Search" placeholder="Station Name" autocomplete="off" style="text-transform: uppercase; border-color: #ffffff94 !important; font-size: 16px;" />
+                                    </div>
+                                    <div class="form-group mb-2">
+                                        <span id="lblToStationHeader" class="label font-weight-light mb-0" style="color: #fff; font-size: 12px; text-transform: uppercase;">To</span>
+                                        <input name="tbTo" maxlength="50" id="tbTo" title="To Station Name" class="form-control" type="Search" placeholder="Station Name" autocomplete="off" style="text-transform: uppercase; border-color: #ffffff94 !important; font-size: 16px;" />
+                                    </div>
+                                    <div class="form-group mb-2">
+                                        <label class="label font-weight-light mb-0" style="color: #fff; font-size: 12px; text-transform: uppercase;">Departure Date</label>
+                                        <input name="tbDate" type="text" maxlength="10" id="tbDate" title="Date" class="form-control" placeholder="DD/MM/YYYY" autocomplete="off" style="text-transform: uppercase; border-color: #ffffff94 !important; font-size: 16px;" />
+                                        
+                                        
+                                    </div>
+                                    
+
+                                    <div class="form-group mt-4">
+                                        <input type="submit" name="search" value="Search" id="search" title="Search" class="btn btn-secondary py-3 px-4" />
+                                    </div>
+                                    <div class="row d-flex my-5">
+                                        <div class="col-md-12 d-flex align-self-stretch ftco-animate">
+                                            <div id="carouselExampleControls" class="carousel slide" data-ride="carousel">
+                                                <div class="carousel-inner">
+                                                    
+                                                </div>
+                                            </div>
+                                            <div id="pnlNoticeNews">
+	
+                                                <h5 class="text-white">
+                                                    <span id="lbLatest">Latest</span></h5>
+                                                <marquee direction="up" behavior="scroll" style="height: 250px;">                                                
+<ul class="data-list pl-0" data-autoscroll>
+                                                    
+
+                                                            <li>
+                                                                <div class="mt-2">
+                                                                    <h5>Group Discount</h5>
+                                                                    <p class="mb-0" style="font-size: 14px;">
+                                                                        Planning a trip or event with friends, family, or colleagues? Enjoy exclusive savings with our Group Discount on online ticket bookings! Book [minimum number, e.g., 4 or more] tickets in a single transaction and get a special discount on the total price. It’s our way of making your group outings more affordable and enjoyable.<br />
+                                                                        <span style="font-size: 12px;"> </span>
+                                                                    </p>
+                                                                </div>
+                                                            </li>
+                                                        
+                                                            <li>
+                                                                <div class="mt-2">
+                                                                    <h5>Return Journey Discount</h5>
+                                                                    <p class="mb-0" style="font-size: 14px;">
+                                                                        Planning a round trip? Book your onward and return tickets together and enjoy exclusive savings with our Return Journey Discount! Whether you're traveling for business or leisure, we make your journey more affordable when you plan ahead.<br />
+                                                                        <span style="font-size: 12px;"> </span>
+                                                                    </p>
+                                                                </div>
+                                                            </li>
+                                                        
+
+                                                </ul>
+</marquee>
+                                            
+</div>
+                                            
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-8 d-flex align-items-center">
+                                <div class="services-wrap rounded-right w-100" style="padding: 1em 3em;">
+                                    <div class="row d-flex">
+                                        <div class="col-md-12 d-flex align-self-stretch ftco-animate">
+                                            <h4 class="mb-0 text-center w-100">
+                                                <span id="lblWelcomeHeader">Welcome to UTC Online Services</span></h4>
+                                        </div>
+                                    </div>
+                                    <hr />
+                                    <div class="row d-flex my-4">
+                                        <div class="col-md-6 d-flex align-self-stretch ftco-animate">
+                                            <div class="ftco-footer-widget">
+                                                <h5 class="heading mb-3">
+                                                    <span id="lblOnlineServices">Online Services</span></h5>
+                                                <div class="block-23">
+                                                    <ul>
+                                                        <li><a href="bookTicket.aspx" class="mb-1"><span class="icon icon-ticket text-primary"></span>&nbsp;<span class="text text-primary">
+                                                            <span id="lblOnlineServicesBookTicket" class="text-primary">Search & Book</span></span></a></li>
+                                                        <li><a href="cancelTicket.aspx" class="mb-1"><span class="icon icon-times text-primary"></span>&nbsp;<span class="text text-primary">
+                                                            <span id="lblOnlineServicesCancelTicket" class="text-primary">Cancel Ticket</span></span></a></li>
+                                                        <li><a href="downloadTicket.aspx" class="mb-1"><span class="icon icon-download text-primary"></span>&nbsp;<span class="text text-primary">
+                                                            <span id="lblOnlineServicesDownloadeTicket" class="text-primary">PNR(Ticket) Status</span></span></a></li>
+                                                        <li><a href="timetable.aspx" class="mb-1"><span class="icon icon-timer text-primary"></span>&nbsp;<span class="text text-primary">
+                                                            <span id="lblOnlineServicesCheckforSeatAvailability" class="text-primary">Bus Timetable</span></span></a></li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 d-flex align-self-stretch ftco-animate">
+                                            <div class="ftco-footer-widget">
+                                                <h5 class="heading mb-3">
+                                                    <span id="lblOtherServices">Other Services</span></h5>
+                                                <div class="block-23">
+                                                    <ul>
+                                                        <li><a href="trackMyBus.aspx" class="mb-1"><span class="icon icon-map-marker text-primary"></span>&nbsp;<span class="text text-primary">
+                                                            <span id="lblOtherServicesTrackMyBus" class="text-primary">Track My Bus</span></span></a></li>
+                                                        <li><a href="busPass.aspx" class="mb-1"><span class="icon icon-card_membership text-primary"></span>&nbsp;<span class="text text-primary">
+                                                            <span id="lblOtherServicesBusPass" class="text-primary">Bus Pass</span></span></a></li>
+                                                        <li><a id="lbtndownlaodbuspass" class="mb-1" href="javascript:__doPostBack(&#39;lbtndownlaodbuspass&#39;,&#39;&#39;)"><span class="icon icon-download text-primary"></span>&nbsp;<span class="text text-primary">
+                                                            <span id="lblOtherServicesDownloadBusPass" class="text-primary">Download Bus ePass</span></span></a></li>
+                                                        <li><a href="grievance.aspx" class="mb-1"><span class="icon icon-sms_failed text-primary"></span>&nbsp;<span class="text text-primary">
+                                                            <span id="lblOtherServicesGrievance" class="text-primary">Grievance</span></span></a></li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row d-flex mb-4">
+                                        <div class="col-md-3 d-flex align-self-stretch ftco-animate pr-0">
+                                            <div class="btn btn-light disabled font-weight-bold">
+                                                <span id="lblPopularRoute">Popular Route</span>
+                                                <i class=" icon-arrow-right"></i>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-9 d-flex align-self-stretch ftco-animate pl-0">
+                                            <marquee direction="left" width="100%" scrollamount="8">
+                                                <ul style="list-style: none; display: inline;">
+                                                
+                                                        <li>
+                                                            <input type="hidden" name="rptrTopRoute$ctl00$frmstation" id="rptrTopRoute_ctl00_frmstation" value="NAINITAL (UTTARAKHAND)" />
+                                                            <input type="hidden" name="rptrTopRoute$ctl00$tostation" id="rptrTopRoute_ctl00_tostation" value="FARIDABAD (HARYANA)" />
+                                                            <a id="rptrTopRoute_ctl00_lbtnRoute" class="btn" type="lbtnViewEvent" href="javascript:__doPostBack(&#39;rptrTopRoute$ctl00$lbtnRoute&#39;,&#39;&#39;)">NAINITAL-FARIDABAD - VIA - DELHI ANANDVIHAR</a>                                                           |                                                                      
+                                                           
+                                                        </li>
+                                                    
+                                                        <li>
+                                                            <input type="hidden" name="rptrTopRoute$ctl01$frmstation" id="rptrTopRoute_ctl01_frmstation" value="DEHRADUN ISBT (UTTARAKHAND)" />
+                                                            <input type="hidden" name="rptrTopRoute$ctl01$tostation" id="rptrTopRoute_ctl01_tostation" value="DELHI KASHMIRIGATE (DELHI)" />
+                                                            <a id="rptrTopRoute_ctl01_lbtnRoute" class="btn" type="lbtnViewEvent" href="javascript:__doPostBack(&#39;rptrTopRoute$ctl01$lbtnRoute&#39;,&#39;&#39;)">DEHRADUN ISBT-DELHI KASHMIRIGATE - VIA - NOIDA SIXTY TWO</a>                                                           |                                                                      
+                                                           
+                                                        </li>
+                                                    
+                                                        <li>
+                                                            <input type="hidden" name="rptrTopRoute$ctl02$frmstation" id="rptrTopRoute_ctl02_frmstation" value="DEHRADUN ISBT (UTTARAKHAND)" />
+                                                            <input type="hidden" name="rptrTopRoute$ctl02$tostation" id="rptrTopRoute_ctl02_tostation" value="DELHI KASHMIRIGATE (DELHI)" />
+                                                            <a id="rptrTopRoute_ctl02_lbtnRoute" class="btn" type="lbtnViewEvent" href="javascript:__doPostBack(&#39;rptrTopRoute$ctl02$lbtnRoute&#39;,&#39;&#39;)">DEHRADUN ISBT-DELHI KASHMIRIGATE-VIA-SAHARANPUR TAPRI EXW</a>                                                           |                                                                      
+                                                           
+                                                        </li>
+                                                    
+                                                        <li>
+                                                            <input type="hidden" name="rptrTopRoute$ctl03$frmstation" id="rptrTopRoute_ctl03_frmstation" value="RISHIKESH (UTTARAKHAND)" />
+                                                            <input type="hidden" name="rptrTopRoute$ctl03$tostation" id="rptrTopRoute_ctl03_tostation" value="GURGAON (HARYANA)" />
+                                                            <a id="rptrTopRoute_ctl03_lbtnRoute" class="btn" type="lbtnViewEvent" href="javascript:__doPostBack(&#39;rptrTopRoute$ctl03$lbtnRoute&#39;,&#39;&#39;)">RISHIKESH-GURGAON - VIA - ROORKEE</a>                                                           |                                                                      
+                                                           
+                                                        </li>
+                                                    
+                                                        <li>
+                                                            <input type="hidden" name="rptrTopRoute$ctl04$frmstation" id="rptrTopRoute_ctl04_frmstation" value="DEHRADUN ISBT (UTTARAKHAND)" />
+                                                            <input type="hidden" name="rptrTopRoute$ctl04$tostation" id="rptrTopRoute_ctl04_tostation" value="DELHI KASHMIRIGATE (DELHI)" />
+                                                            <a id="rptrTopRoute_ctl04_lbtnRoute" class="btn" type="lbtnViewEvent" href="javascript:__doPostBack(&#39;rptrTopRoute$ctl04$lbtnRoute&#39;,&#39;&#39;)">DEHRADUN ISBT-DELHI KASHMIRIGATE - VIA - ROORKEE</a>                                                           |                                                                      
+                                                           
+                                                        </li>
+                                                    
+                                            </ul></marquee>
+                                        </div>
+                                    </div>
+                                    <hr />
+                                    <div class="row d-flex">
+                                        <div class="col-md-auto d-flex align-self-stretch ftco-animate">
+                                            <div class="d-flex align-items-center justify-content-center">
+                                                <span class="icon-person" style="font-size: 50px;"></span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md d-flex align-self-stretch ftco-animate">
+                                            <div class="d-flex align-items-center justify-content-center">
+                                                <div class="text w-100 text-dark">
+                                                    <span id="Label1">Conductor of the Month</span>
+                                                    <span id="LabelConductorMonth">N/A</span>
+                                                    <br />
+                                                    <span id="LBTopConductorThisMonth" style="font-weight:bold;">N/A</span><br />
+                                                    
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-auto d-flex align-self-stretch ftco-animate border-left">
+                                            <div class="d-flex align-items-center justify-content-center">
+                                                <div class="text w-100 text-center">
+                                                    <span id="lblVisitorNum">Visitor Number</span>
+                                                    <br />
+                                                    <b>
+                                                        <span id="LabelVisitCount" style="color: #011e41;">86340889</span></b>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <hr />
+                                    <div class="row d-flex">
+                                        <div class="col-md-6 d-flex align-self-stretch ftco-animate">
+                                            <a href="File/2023%20UTC_MAGAZINE_2023_final.pdf" target="_blank" class="mb-1">
+                                                <span class="icon icon-book text-primary"></span>&nbsp;
+                                                <span class="text text-primary">Know about our journey
+                                                    <br />
+                                                    <span class="text-black-50" style="margin-left: 22px;">Download अनवरत पत्रिका
+                                                    </span>
+
+                                                </span>
+                                            </a>
+                                        </div>
+                                        <div class="col-md-6 d-flex align-self-stretch ftco-animate">
+                                            <a id="lbtnAnnivrVideo" class="mb-1" href="javascript:__doPostBack(&#39;lbtnAnnivrVideo&#39;,&#39;&#39;)">
+                                                <span class="icon icon-video_library text-primary"></span>&nbsp;
+                                                <span class="text text-primary">20<sup>th</sup> Anniversary Celebrations<br />
+                                                    <span class="text-black-50" style="margin-left: 22px;">View Video
+                                                    </span>
+                                                </span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="ftco-section ftco-no-pt bg-light" id="Busservices">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-md-12 heading-section text-center ftco-animate mb-5">
+                        <span class="subheading">
+                            <span id="lblSubHeadingBusServices">What we offer</span></span>
+                        <h2 class="mb-3">
+                            <span id="lblHeadingBusServices">Bus Services</span></h2>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="carousel-car owl-carousel">
+                            
+                                    <div class="item">
+                                        <div class="car-wrap rounded ftco-animate">
+                                            <input type="hidden" name="rptServices$ctl00$hdSRTPID" id="rptServices_ctl00_hdSRTPID" value="23" />
+                                           
+                                            <div class="text">
+                                                <h2 class=""><a href="#">VOLVO BS IV</a></h2>
+                                                <!--<div class="d-flex mb-3">
+                                        <span class="cat">Cheverolet</span>
+                                        <p class="price ml-auto">$500 <span>/day</span></p>
+                                    </div>-->
+                                                <p class="d-flex mb-0 d-block">
+                                                    <a href='busServices.aspx?servicetypeid=23' class="btn btn-secondary py-2">
+                                                        <span id="rptServices_ctl00_lblViewDeatils">View Details</span></a>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                
+                                    <div class="item">
+                                        <div class="car-wrap rounded ftco-animate">
+                                            <input type="hidden" name="rptServices$ctl01$hdSRTPID" id="rptServices_ctl01_hdSRTPID" value="20" />
+                                           
+                                            <div class="text">
+                                                <h2 class=""><a href="#">UTC MINI</a></h2>
+                                                <!--<div class="d-flex mb-3">
+                                        <span class="cat">Cheverolet</span>
+                                        <p class="price ml-auto">$500 <span>/day</span></p>
+                                    </div>-->
+                                                <p class="d-flex mb-0 d-block">
+                                                    <a href='busServices.aspx?servicetypeid=20' class="btn btn-secondary py-2">
+                                                        <span id="rptServices_ctl01_lblViewDeatils">View Details</span></a>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                
+                                    <div class="item">
+                                        <div class="car-wrap rounded ftco-animate">
+                                            <input type="hidden" name="rptServices$ctl02$hdSRTPID" id="rptServices_ctl02_hdSRTPID" value="15" />
+                                           
+                                            <div class="text">
+                                                <h2 class=""><a href="#">JANRATH AC</a></h2>
+                                                <!--<div class="d-flex mb-3">
+                                        <span class="cat">Cheverolet</span>
+                                        <p class="price ml-auto">$500 <span>/day</span></p>
+                                    </div>-->
+                                                <p class="d-flex mb-0 d-block">
+                                                    <a href='busServices.aspx?servicetypeid=15' class="btn btn-secondary py-2">
+                                                        <span id="rptServices_ctl02_lblViewDeatils">View Details</span></a>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                
+                                    <div class="item">
+                                        <div class="car-wrap rounded ftco-animate">
+                                            <input type="hidden" name="rptServices$ctl03$hdSRTPID" id="rptServices_ctl03_hdSRTPID" value="10" />
+                                           
+                                            <div class="text">
+                                                <h2 class=""><a href="#">ORDINARY</a></h2>
+                                                <!--<div class="d-flex mb-3">
+                                        <span class="cat">Cheverolet</span>
+                                        <p class="price ml-auto">$500 <span>/day</span></p>
+                                    </div>-->
+                                                <p class="d-flex mb-0 d-block">
+                                                    <a href='busServices.aspx?servicetypeid=10' class="btn btn-secondary py-2">
+                                                        <span id="rptServices_ctl03_lblViewDeatils">View Details</span></a>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                
+                                    <div class="item">
+                                        <div class="car-wrap rounded ftco-animate">
+                                            <input type="hidden" name="rptServices$ctl04$hdSRTPID" id="rptServices_ctl04_hdSRTPID" value="14" />
+                                           
+                                            <div class="text">
+                                                <h2 class=""><a href="#">VOLVO SUPER LUXURY</a></h2>
+                                                <!--<div class="d-flex mb-3">
+                                        <span class="cat">Cheverolet</span>
+                                        <p class="price ml-auto">$500 <span>/day</span></p>
+                                    </div>-->
+                                                <p class="d-flex mb-0 d-block">
+                                                    <a href='busServices.aspx?servicetypeid=14' class="btn btn-secondary py-2">
+                                                        <span id="rptServices_ctl04_lblViewDeatils">View Details</span></a>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                
+                                    <div class="item">
+                                        <div class="car-wrap rounded ftco-animate">
+                                            <input type="hidden" name="rptServices$ctl05$hdSRTPID" id="rptServices_ctl05_hdSRTPID" value="13" />
+                                           
+                                            <div class="text">
+                                                <h2 class=""><a href="#">A C</a></h2>
+                                                <!--<div class="d-flex mb-3">
+                                        <span class="cat">Cheverolet</span>
+                                        <p class="price ml-auto">$500 <span>/day</span></p>
+                                    </div>-->
+                                                <p class="d-flex mb-0 d-block">
+                                                    <a href='busServices.aspx?servicetypeid=13' class="btn btn-secondary py-2">
+                                                        <span id="rptServices_ctl05_lblViewDeatils">View Details</span></a>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                
+                                    <div class="item">
+                                        <div class="car-wrap rounded ftco-animate">
+                                            <input type="hidden" name="rptServices$ctl06$hdSRTPID" id="rptServices_ctl06_hdSRTPID" value="16" />
+                                           
+                                            <div class="text">
+                                                <h2 class=""><a href="#">NEPAL MAITRI SEWA</a></h2>
+                                                <!--<div class="d-flex mb-3">
+                                        <span class="cat">Cheverolet</span>
+                                        <p class="price ml-auto">$500 <span>/day</span></p>
+                                    </div>-->
+                                                <p class="d-flex mb-0 d-block">
+                                                    <a href='busServices.aspx?servicetypeid=16' class="btn btn-secondary py-2">
+                                                        <span id="rptServices_ctl06_lblViewDeatils">View Details</span></a>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                
+                                    <div class="item">
+                                        <div class="car-wrap rounded ftco-animate">
+                                            <input type="hidden" name="rptServices$ctl07$hdSRTPID" id="rptServices_ctl07_hdSRTPID" value="17" />
+                                           
+                                            <div class="text">
+                                                <h2 class=""><a href="#">VOLVO NON STOP</a></h2>
+                                                <!--<div class="d-flex mb-3">
+                                        <span class="cat">Cheverolet</span>
+                                        <p class="price ml-auto">$500 <span>/day</span></p>
+                                    </div>-->
+                                                <p class="d-flex mb-0 d-block">
+                                                    <a href='busServices.aspx?servicetypeid=17' class="btn btn-secondary py-2">
+                                                        <span id="rptServices_ctl07_lblViewDeatils">View Details</span></a>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                
+                                    <div class="item">
+                                        <div class="car-wrap rounded ftco-animate">
+                                            <input type="hidden" name="rptServices$ctl08$hdSRTPID" id="rptServices_ctl08_hdSRTPID" value="18" />
+                                           
+                                            <div class="text">
+                                                <h2 class=""><a href="#">Char Dham</a></h2>
+                                                <!--<div class="d-flex mb-3">
+                                        <span class="cat">Cheverolet</span>
+                                        <p class="price ml-auto">$500 <span>/day</span></p>
+                                    </div>-->
+                                                <p class="d-flex mb-0 d-block">
+                                                    <a href='busServices.aspx?servicetypeid=18' class="btn btn-secondary py-2">
+                                                        <span id="rptServices_ctl08_lblViewDeatils">View Details</span></a>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                
+                                    <div class="item">
+                                        <div class="car-wrap rounded ftco-animate">
+                                            <input type="hidden" name="rptServices$ctl09$hdSRTPID" id="rptServices_ctl09_hdSRTPID" value="21" />
+                                           
+                                            <div class="text">
+                                                <h2 class=""><a href="#">UTC SMART AC NON STOP</a></h2>
+                                                <!--<div class="d-flex mb-3">
+                                        <span class="cat">Cheverolet</span>
+                                        <p class="price ml-auto">$500 <span>/day</span></p>
+                                    </div>-->
+                                                <p class="d-flex mb-0 d-block">
+                                                    <a href='busServices.aspx?servicetypeid=21' class="btn btn-secondary py-2">
+                                                        <span id="rptServices_ctl09_lblViewDeatils">View Details</span></a>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                
+                                    <div class="item">
+                                        <div class="car-wrap rounded ftco-animate">
+                                            <input type="hidden" name="rptServices$ctl10$hdSRTPID" id="rptServices_ctl10_hdSRTPID" value="22" />
+                                           
+                                            <div class="text">
+                                                <h2 class=""><a href="#">UTC SMART SLEEPER</a></h2>
+                                                <!--<div class="d-flex mb-3">
+                                        <span class="cat">Cheverolet</span>
+                                        <p class="price ml-auto">$500 <span>/day</span></p>
+                                    </div>-->
+                                                <p class="d-flex mb-0 d-block">
+                                                    <a href='busServices.aspx?servicetypeid=22' class="btn btn-secondary py-2">
+                                                        <span id="rptServices_ctl10_lblViewDeatils">View Details</span></a>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                
+                                    <div class="item">
+                                        <div class="car-wrap rounded ftco-animate">
+                                            <input type="hidden" name="rptServices$ctl11$hdSRTPID" id="rptServices_ctl11_hdSRTPID" value="19" />
+                                           
+                                            <div class="text">
+                                                <h2 class=""><a href="#">AC VOLVO</a></h2>
+                                                <!--<div class="d-flex mb-3">
+                                        <span class="cat">Cheverolet</span>
+                                        <p class="price ml-auto">$500 <span>/day</span></p>
+                                    </div>-->
+                                                <p class="d-flex mb-0 d-block">
+                                                    <a href='busServices.aspx?servicetypeid=19' class="btn btn-secondary py-2">
+                                                        <span id="rptServices_ctl11_lblViewDeatils">View Details</span></a>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="ftco-section ftco-about d-none">
+            <div class="container">
+                <div class="row no-gutters">
+                    <div class="col-md-6 p-md-5 img img-2 d-flex justify-content-center align-items-center" style="background-image: url(new/images/home.jpg);">
+                    </div>
+                    <div class="col-md-6 wrap-about ftco-animate">
+                        <div class="heading-section heading-section-white pl-md-5">
+
+                            <span class="subheading">
+                                <span id="lblSubHeadingTrackMyBus">Feature</span></span>
+                            <h2 class="mb-4">
+                                <span id="lblHeadingTrackMyBus">Track My Bus</span></h2>
+                            <p>
+                                <span id="lblTextTrackMyBus">Using Track My Bus Feature now it became easy to track a bus on map. This Feauture enable your friends and family members to check your bus location during journey.</span>
+                            </p>
+
+                            <p>
+                                <a href="trackMyBus.aspx" class="btn btn-primary py-3 px-4">
+                                    <span id="lblClickTrack">Click to track</span></a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="ftco-section testimony-section bg-light" id="ourMentors">
+            <div class="container">
+                <div class="row justify-content-center mb-5">
+                    <div class="col-md-7 text-center heading-section ftco-animate">
+                        <span class="subheading">
+                            <span id="lblSubHeadingMentors">Respect</span></span>
+                        <h2 class="mb-3">
+                            <span id="lblHeadingMentors">Our Mentors</span></h2>
+                    </div>
+                </div>
+                <div class="row ftco-animate justify-content-center">
+
+                    
+                            <div class="col pl-2 pr-2">
+                                <div class="car-wrap rounded ftco-animate" style="height: 300px;width: 200px;">
+                                    <img id="rptmentor_ctl00_img" class="rounded d-flex align-items-end" src="assets/HomeImage/mentors/Mentor1.webp" src="" style="border-width:0px;height: 190px; width: 100%;" />
+                                    <div class="p-2">
+                                        <h5 style="font-size:15px;">Shri Pushkar Singh Dhami</h5>
+                                        <h6 style="font-size:13px;">Hon'ble Chief Minister, Uttarakhand</h6>
+                                    </div>
+                                </div>
+                            </div>
+                        
+                            <div class="col pl-2 pr-2">
+                                <div class="car-wrap rounded ftco-animate" style="height: 300px;width: 200px;">
+                                    <img id="rptmentor_ctl01_img" class="rounded d-flex align-items-end" src="assets/HomeImage/mentors/Mentor2.webp" src="" style="border-width:0px;height: 190px; width: 100%;" />
+                                    <div class="p-2">
+                                        <h5 style="font-size:15px;">Shri Pradeep Batra</h5>
+                                        <h6 style="font-size:13px;">Hon'ble Transport Minister, Uttarakhand</h6>
+                                    </div>
+                                </div>
+                            </div>
+                        
+                            <div class="col pl-2 pr-2">
+                                <div class="car-wrap rounded ftco-animate" style="height: 300px;width: 200px;">
+                                    <img id="rptmentor_ctl02_img" class="rounded d-flex align-items-end" src="assets/HomeImage/mentors/Mentor3.webp" src="" style="border-width:0px;height: 190px; width: 100%;" />
+                                    <div class="p-2">
+                                        <h5 style="font-size:15px;">Shri Lalrinliana Fanai (IAS)</h5>
+                                        <h6 style="font-size:13px;">Chairman Uttarakhand Transport Corporation</h6>
+                                    </div>
+                                </div>
+                            </div>
+                        
+                            <div class="col pl-2 pr-2">
+                                <div class="car-wrap rounded ftco-animate" style="height: 300px;width: 200px;">
+                                    <img id="rptmentor_ctl03_img" class="rounded d-flex align-items-end" src="assets/HomeImage/mentors/Mentor4.webp" src="" style="border-width:0px;height: 190px; width: 100%;" />
+                                    <div class="p-2">
+                                        <h5 style="font-size:15px;">Shri Ravinath Raman (IAS)</h5>
+                                        <h6 style="font-size:13px;">Secretary Transport, Uttarakhand</h6>
+                                    </div>
+                                </div>
+                            </div>
+                        
+                            <div class="col pl-2 pr-2">
+                                <div class="car-wrap rounded ftco-animate" style="height: 300px;width: 200px;">
+                                    <img id="rptmentor_ctl04_img" class="rounded d-flex align-items-end" src="assets/HomeImage/mentors/Mentor5.webp" src="" style="border-width:0px;height: 190px; width: 100%;" />
+                                    <div class="p-2">
+                                        <h5 style="font-size:15px;">Smt. Reena Joshi (IAS)</h5>
+                                        <h6 style="font-size:13px;">Managing Director, Uttarakhand Transport Corporation</h6>
+                                    </div>
+                                </div>
+                            </div>
+                        
+
+                </div>
+
+            </div>
+        </section>
+        <section class="ftco-section">
+            <div id="UpdatePanel">
+	
+                    <div class="container">
+                        <div class="row justify-content-center mb-2">
+                            <div class="col-md-7 heading-section text-center ftco-animate fadeInUp ftco-animated">
+                                <span class="subheading">
+                                    <span id="lblSubHeadingPhotoGallery">Memories</span></span>
+                                <h2 class="mb-3">
+                                    <span id="lblHeadingPhotoGallery">Photo Gallery</span></h2>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-12 text-center">
+
+                                <ul style="list-style: none; display: inline;">
+                                    <li>
+                                        <input type="hidden" name="hdcategoruid" id="hdcategoruid" value="0" />
+                                        <a id="lbtnphotocatgyall" class="btn btn-primary" href="javascript:__doPostBack(&#39;lbtnphotocatgyall&#39;,&#39;&#39;)"> All </a>
+                                    </li>
+                                    
+                                            <li>
+                                                <input type="hidden" name="rptphotocategory$ctl00$hdcategoruid" id="rptphotocategory_ctl00_hdcategoruid" value="7" />
+                                                <a id="rptphotocategory_ctl00_lbtnphotocatgy" class="btn btn-primary" href="javascript:__doPostBack(&#39;rptphotocategory$ctl00$lbtnphotocatgy&#39;,&#39;&#39;)">Awards & Recognitions</a>
+                                            </li>
+                                        
+                                            <li>
+                                                <input type="hidden" name="rptphotocategory$ctl01$hdcategoruid" id="rptphotocategory_ctl01_hdcategoruid" value="6" />
+                                                <a id="rptphotocategory_ctl01_lbtnphotocatgy" class="btn btn-primary" href="javascript:__doPostBack(&#39;rptphotocategory$ctl01$lbtnphotocatgy&#39;,&#39;&#39;)">Our Bus Services</a>
+                                            </li>
+                                        
+                                            <li>
+                                                <input type="hidden" name="rptphotocategory$ctl02$hdcategoruid" id="rptphotocategory_ctl02_hdcategoruid" value="9" />
+                                                <a id="rptphotocategory_ctl02_lbtnphotocatgy" class="btn btn-primary" href="javascript:__doPostBack(&#39;rptphotocategory$ctl02$lbtnphotocatgy&#39;,&#39;&#39;)">Lokarpan of UTC Mini – 7th July</a>
+                                            </li>
+                                        
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="row d-flex">
+                            
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12 text-center">
+                                <p>
+                                    <a href="photoGallery.aspx" class="text-primary">
+                                        <span id="lblViewphotos">View More Photos...</span></a>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                
+</div>
+        </section>
+        <section class="ftco-section ftco-intro" style="background-color: #cdc8c8;">
+            <div class="overlay"></div>
+            <div class="container">
+                <div class="row justify-content-end">
+                    <div class="col-md-6 heading-section heading-section-white ftco-animate">
+
+                        <span class="subheading">
+                            <span id="lblSubHeadingContactUs">Contact Us</span></span>
+                        <h2 class="mb-3">
+                            <span id="lblHeadingContactUs">Uttarakhand Transport Corporation</span></h2>
+                        <p>
+                            <span id="lblEmailContactUs">Email : help[dot]utconline[at]gmail[dot]com</span>
+                            <br />
+                            <span id="lblMobileNoContactUs"></span>
+                        </p>
+                        <p>
+                            <span id="lblformorecontact">For More Contact Details</span>
+                            <a href="contactUs.aspx" class="text-primary">
+                                <span id="lblClickHere" title="Click here to contact">Click Here</span></a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="ftco-counter ftco-section img bg-light" id="section-counter">
+            
+            <div class="container">
+                <div class="row justify-content-center mb-5">
+                    <div class="col-md-7 text-center heading-section ftco-animate">
+                        <span class="subheading">
+                            <span id="lblSubHeadingOffer">You can get</span></span>
+                        <h2 class="mb-3">
+                            <span id="lblHeadingOffer">Offers</span></h2>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12 col-lg-12 justify-content-center counter-wrap ftco-animate">
+                        <div class="row">
+                            
+                            <div id="pnlNoOffer" style="width:100%;">
+	
+                                <div class="col-lg-12 col-md-12 col-sm-12 text-center">
+                                    <p class="text-muted" style="font-size: 30px;">
+                                        <span id="lblNoOffers">Offers will be available soon</span>
+                                    </p>
+                                </div>
+                            
+</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="ftco-section testimony-section" id="ourfaq">
+            <div id="UpdatePanel1">
+	
+                    <div class="container">
+                        <div class="row justify-content-center">
+                            <div class="col-md-7 text-center heading-section ftco-animate fadeInUp ftco-animated">
+                                <h2 class="mb-3">
+                                    <span id="lblAskQs">Frequently Asked Questions</span></h2>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-12 text-center">
+                                <ul style="list-style: none; display: inline;">
+                                    
+                                            <li>
+                                                <input type="hidden" name="rptfaqcategory$ctl00$hdFAQCATID" id="rptfaqcategory_ctl00_hdFAQCATID" value="1" />
+                                                <a id="rptfaqcategory_ctl00_lbtnFAQCATNAME" class="btn btn-outline-primary" href="javascript:__doPostBack(&#39;rptfaqcategory$ctl00$lbtnFAQCATNAME&#39;,&#39;&#39;)">Booking</a>
+                                            </li>
+                                        
+                                            <li>
+                                                <input type="hidden" name="rptfaqcategory$ctl01$hdFAQCATID" id="rptfaqcategory_ctl01_hdFAQCATID" value="5" />
+                                                <a id="rptfaqcategory_ctl01_lbtnFAQCATNAME" class="btn btn-primary" href="javascript:__doPostBack(&#39;rptfaqcategory$ctl01$lbtnFAQCATNAME&#39;,&#39;&#39;)">Bus Pass</a>
+                                            </li>
+                                        
+                                            <li>
+                                                <input type="hidden" name="rptfaqcategory$ctl02$hdFAQCATID" id="rptfaqcategory_ctl02_hdFAQCATID" value="2" />
+                                                <a id="rptfaqcategory_ctl02_lbtnFAQCATNAME" class="btn btn-primary" href="javascript:__doPostBack(&#39;rptfaqcategory$ctl02$lbtnFAQCATNAME&#39;,&#39;&#39;)">Cancellation</a>
+                                            </li>
+                                        
+                                            <li>
+                                                <input type="hidden" name="rptfaqcategory$ctl03$hdFAQCATID" id="rptfaqcategory_ctl03_hdFAQCATID" value="6" />
+                                                <a id="rptfaqcategory_ctl03_lbtnFAQCATNAME" class="btn btn-primary" href="javascript:__doPostBack(&#39;rptfaqcategory$ctl03$lbtnFAQCATNAME&#39;,&#39;&#39;)">Concession</a>
+                                            </li>
+                                        
+                                            <li>
+                                                <input type="hidden" name="rptfaqcategory$ctl04$hdFAQCATID" id="rptfaqcategory_ctl04_hdFAQCATID" value="4" />
+                                                <a id="rptfaqcategory_ctl04_lbtnFAQCATNAME" class="btn btn-primary" href="javascript:__doPostBack(&#39;rptfaqcategory$ctl04$lbtnFAQCATNAME&#39;,&#39;&#39;)">Payment</a>
+                                            </li>
+                                        
+                                            <li>
+                                                <input type="hidden" name="rptfaqcategory$ctl05$hdFAQCATID" id="rptfaqcategory_ctl05_hdFAQCATID" value="3" />
+                                                <a id="rptfaqcategory_ctl05_lbtnFAQCATNAME" class="btn btn-primary" href="javascript:__doPostBack(&#39;rptfaqcategory$ctl05$lbtnFAQCATNAME&#39;,&#39;&#39;)">Refund</a>
+                                            </li>
+                                        
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12 col-lg-12 justify-content-center counter-wrap ftco-animate fadeInUp ftco-animated">
+                                <div class="block-23 mb-3 ">
+                                    <div id="accordion" role="tablist" class="o-accordion">
+                                        
+                                                <h5 class="mt-2 mb-0">
+                                                    <a data-toggle="collapse" data-parent="#accordion" href='#collapse16' aria-expanded="false" aria-controls='collapse16'>How many passengers travel with single reservation e-ticket?
+                                                    </a>
+                                                </h5>
+                                                <div id='collapse16' class="collapse" role="tabpanel" aria-labelledby="headingOne">
+                                                    <div class="card-block">
+                                                        Maximum of six seats can be booked on a single e-ticket.
+                                                    </div>
+                                                </div>
+                                            
+                                                <h5 class="mt-2 mb-0">
+                                                    <a data-toggle="collapse" data-parent="#accordion" href='#collapse1' aria-expanded="false" aria-controls='collapse1'>I have lost my ticket what do I do now?
+                                                    </a>
+                                                </h5>
+                                                <div id='collapse1' class="collapse" role="tabpanel" aria-labelledby="headingOne">
+                                                    <div class="card-block">
+                                                        A copy of the ticket would have been sent to you by e-mail when you booked the ticket. Please take a printout of that mail and produce it at the time of boarding. If you have not received your ticket to the mail ID you provided, we have flexibility that you will receive a message directly to your mobile from UTC immediately after booking ticket, you can give the PNR Number in website and you can take a printout.
+                                                    </div>
+                                                </div>
+                                            
+                                                <h5 class="mt-2 mb-0">
+                                                    <a data-toggle="collapse" data-parent="#accordion" href='#collapse15' aria-expanded="false" aria-controls='collapse15'>How many days before can I reserve e-ticket?
+                                                    </a>
+                                                </h5>
+                                                <div id='collapse15' class="collapse" role="tabpanel" aria-labelledby="headingOne">
+                                                    <div class="card-block">
+                                                        You can reserve your e-ticket through internet before one month from expected journey date excluding date of journey. Seat reservation booking facility will be closed before hour on proposed journey date and schedule departure time of bus service.
+                                                    </div>
+                                                </div>
+                                            
+                                                <h5 class="mt-2 mb-0">
+                                                    <a data-toggle="collapse" data-parent="#accordion" href='#collapse17' aria-expanded="false" aria-controls='collapse17'>Is it mandatory to take a printout of the e-ticket?
+                                                    </a>
+                                                </h5>
+                                                <div id='collapse17' class="collapse" role="tabpanel" aria-labelledby="headingOne">
+                                                    <div class="card-block">
+                                                        The SMS that is sent to your registered mobile can be produced at the time of boarding and you will be allowed to travel with valid photo ID proof. You need to show any ID proof Driving License, Voter ID, Passport, PAN Card, and AADHAR Card to the conductor. Within the time period specified in the ticket details SMS.
+                                                    </div>
+                                                </div>
+                                            
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                
+</div>
+        </section>
+
+        
+        <footer class="ftco-footer ftco-bg-dark ftco-section">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md">
+                        <div class="ftco-footer-widget mb-4">
+                            <h2 class="ftco-heading-2 mb-1">
+
+                                <span id="lblTitle1" class="text-white">Owned & Maintained By</span>
+                            </h2>
+                            <p>
+
+                                <span id="lblManagedBy">Uttarakhand Transport Corporation</span>
+                            </p>
+                            <ul class="list-unstyled">
+                                <li><a data-toggle="modal" data-target="#WebInfo" class="d-block" style="cursor: pointer;">
+                                    <span id="lblFooterWebInformationManager">Web Information Manager</span></a></li>
+                                <li><a data-toggle="modal" data-target="#disclaimer" class="d-block" style="cursor: pointer;">
+                                    <span id="lblFooterDisclaimer">Disclaimer</span></a></li>
+                                <li><a data-toggle="modal" data-target="#privacy" class="d-block" style="cursor: pointer;">
+                                    <span id="lblFooterPrivacyPolicy">Privacy Policy</span></a></li>
+                            </ul>
+
+                        </div>
+                    </div>
+
+                    <div class="col-md">
+                        <div class="ftco-footer-widget mb-4">
+                            <h2 class="ftco-heading-2 mb-1">
+                                <span id="lblFooter">Contact Us</span></h2>
+                            <div class="block-23 mb-3">
+                                <ul>
+                                    <li><span class="icon icon-map-marker"></span>&nbsp;<span class="text">
+                                        <span id="lblFooterAddress">Uttarakhand Transport Corporation</span></span></li>
+                                    <li><span class="icon icon-phone"></span>&nbsp;<span class="text">
+                                        <span id="lblFooterContactNo">NA</span></span></li>
+                                    <li><span class="icon icon-envelope"></span>&nbsp;<span class="text pl-1">
+                                        <span id="lblFooterEmail">help[dot]utconline[at]gmail[dot]com</span></span></li>
+                                </ul>
+                            </div>
+                            <ul class="ftco-footer-social list-unstyled float-md-left float-lft d-inline ">
+                                <li class="ftco-animate"><a href="https://www.facebook.com/uttarakandparivahan/" id="fbLink" target="_blank"><span class="icon-facebook"></span></a></li>
+                                <li class="ftco-animate"><a href="https://www.youtube.com/@Uttarakhandparivahannigam" id="ytLink" target="_blank"><span class="icon-youtube"></span></a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md">
+                        <div class="ftco-footer-widget mb-4">
+                            <h2 class="ftco-heading-2 mb-1">
+                                <span id="lblFooterPoweredBy">Powered By</span></h2>
+                            <img src="new/images/nic.png" alt="NIC Logo" style="height: 60px;" />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12 text-center">
+                        <p>
+                            <!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+
+                            &copy; 2023
+							<span id="lblRights">All rights reserved NIC</span>
+                            <!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+        <a href="#topp" id="myBtn" title="Go to top" meta:resourcekey="myBtnResource1">^</a>
+        <script>
+            // Get the button
+            let mybutton = document.getElementById("myBtn");
+
+            // When the user scrolls down 20px from the top of the document, show the button
+            window.onscroll = function () { scrollFunction() };
+
+            function scrollFunction() {
+                if (document.body.scrollTop > 20 || document.documentElement.scrollTop > 20) {
+                    mybutton.style.display = "block";
+                } else {
+                    mybutton.style.display = "none";
+                }
+            }
+
+            // When the user clicks on the button, scroll to the top of the document
+            function topFunction() {
+                document.body.scrollTop = 0;
+                document.documentElement.scrollTop = 0;
+            }
+        </script>
+
+
+
+        <!-- loader -->
+        <div id="ftco-loader" class="show fullscreen">
+            <svg class="circular" width="48px" height="48px">
+                <circle class="path-bg" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke="#eeeeee" />
+                <circle class="path" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke-miterlimit="10" stroke="#F96D00" />
+            </svg>
+        </div>
+        <div class="modal fade" id="WebInfo" style="z-index: 10000;">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <!-- Modal Header -->
+                    <div class="modal-header">
+                        <h4 class="modal-title">
+                            <span id="lblWebinfo">Web Information Manager</span></h4>
+                        <button type="button" class="close" data-dismiss="modal">
+                            &times;</button>
+                    </div>
+                    <!-- Modal body -->
+                    <div class="modal-body">
+                        <p>
+                            <span id="lblquery">For any query/suggestion/help regarding this website please feel free to contact.</span>
+                        </p>
+                        <p>
+                            <b>
+                                <span id="lblcontactperson">Mr. Bhupesh Anand Kushwaha</span></b>
+                        </p>
+                        <p>
+                            <b>
+                                <span id="lblContactDesg">Deputy General Manager</span></b>
+                        </p>
+                        <p>
+                            <span class="icon-envelope"></span>&nbsp;
+                        <img src="CitizenAssets/assets/img/uu.png" alt="UTC email address" style="margin-left: -7px;" />
+                            <br />
+                            <span class="icon-map-marker"></span>&nbsp;
+							<span id="lblLocation">2nd FLOOR PARIVAHAN BHAWAN , KULAHAN SAHASTRADHARA ROAD 248013, DEHRADUN, UTTARAKHAND, India</span>
+                        </p>
+                    </div>
+                    <!-- Modal footer -->
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-danger" data-dismiss="modal">
+                            <span id="LblClosePop">Close</span></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal fade" id="disclaimer" style="z-index: 10000;">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <!-- Modal Header -->
+                    <div class="modal-header">
+                        <h4 class="modal-title">
+                            <span id="lblDisclaimer">Disclaimer</span></h4>
+                        <button type="button" class="close" data-dismiss="modal">
+                            &times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="container">
+                            <p>
+                                <span id="lbldisclaimer1"><p style="line-height: normal; margin: 0pt 0pt 0.0001pt;">&nbsp;</p>
+<ul class="list-unstyled text-justify" style="box-sizing: border-box; margin-top: 0px; margin-bottom: 1rem; padding-left: 15px; list-style: none; color: #4d4d4d; font-family: 'Nanum Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'; font-size: 16px; text-align: justify;">
+<li style="box-sizing: border-box; list-style-type: none;">1. The information contained in this website is for general information purposes only.</li>
+<li style="box-sizing: border-box; list-style-type: none;">2. The information is provided by UTC and while we endeavor to keep the information up to date and correct, we make no representations or warranties of any kind, express or implied, about the completeness, accuracy, reliability, suitability or availability with respect to the website or the information, products, services, or related graphics contained on the website for any purpose.</li>
+<li style="box-sizing: border-box; list-style-type: none;">3. By accessing our site, you agree to hold us harmless from any information contained herein and information contained in links accessed through our website.</li>
+<li style="box-sizing: border-box; list-style-type: none;">4. Every effort is made to keep the website up and running smoothly. However, UTC takes no responsibility for, and will not be liable for, the website being temporarily unavailable due to technical issues beyond our control.</li>
+</ul></span>
+                            </p>
+
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-danger" data-dismiss="modal">
+                            <span id="lblclose">Close</span></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal fade" id="privacy" style="z-index: 10000;">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <!-- Modal Header -->
+                    <div class="modal-header">
+                        <h4 class="modal-title">
+                            <span id="lblpolicy">Privacy Policy</span></h4>
+                        <button type="button" class="close" data-dismiss="modal">
+                            &times;</button>
+                    </div>
+                    <!-- Modal body -->
+                    <div class="modal-body text-justify">
+                        <p>
+                            <span id="lblprivacypolicy"><p style="line-height: normal; margin: 0pt 0pt 0.0001pt;">&nbsp;</p>
+<p style="box-sizing: border-box; margin-top: 0px; margin-bottom: 1rem; color: #4d4d4d; font-family: 'Nanum Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'; font-size: 16px; text-align: justify; font-weight: bold;"><strong>UTC is committed to protecting your privacy</strong></p>
+<p style="box-sizing: border-box; margin-top: 0px; margin-bottom: 1rem; color: #4d4d4d; font-family: 'Nanum Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'; font-size: 16px; text-align: justify;">The information ("INFORMATION") supplied by you ("USER") in using UTC whether taken or supplied, with or without USER knowledge is subject to the following conditions and guarantee.</p>
+<p style="box-sizing: border-box; margin-top: 0px; margin-bottom: 1rem; color: #4d4d4d; font-family: 'Nanum Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'; font-size: 16px; text-align: justify; font-weight: bold;"><strong>What Information Do We Collect?</strong></p>
+<p style="box-sizing: border-box; margin-top: 0px; margin-bottom: 1rem; color: #4d4d4d; font-family: 'Nanum Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'; font-size: 16px; text-align: justify;">When you submit details from our comments/feedback/complaints/enquiries form we collect your name, email address, and contact information. When you contact us by email we may collect your email address.</p></span>
+                        </p>
+
+                    </div>
+                    <!-- Modal footer -->
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-danger" data-dismiss="modal">
+                            <span id="lblClose1">Close</span></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        
+        <div id="pnlError">
+	
+            <div class="card" style="width: 320px">
+                <div class="card-body pb-0">
+                    <span id="lblMsgmpError"></span>
+                    <p class="text-right pt-4 pb-0">
+                        <a id="btnClosempError" class="btn btn-warning text-primary">
+                            <span id="lblClose2">Close</span></a>
+                    </p>
+                </div>
+
+            </div>
+        
+</div>
+        <div style="visibility: hidden">
+            <input type="submit" name="Button1" value="" id="Button1" />
+        </div>
+
+        <div class="">
+            
+            <div id="pnlEventAlert" style="position: fixed;">
+	
+                <div class="card">
+
+                    <div class="text-right">
+                        <a id="lbtnNoConfirmation" class="btn btn-danger btn-sm" href="javascript:__doPostBack(&#39;lbtnNoConfirmation&#39;,&#39;&#39;)" style="margin-right: -10px; margin-top: -20px;"> <i class="fa fa-times"></i> </a>
+
+                    </div>
+
+                    <div class="card-body p-2" style="min-height: 100px; color: black; min-width: 20vw; max-width: 80vw;">
+
+                        <div class="slideshow-container">
+                            
+                                    <div id="rpteventalert_ctl00_pnlEventAlertcarousel" class="mySlides active">
+		
+                                        <a href='https://utconline.uk.gov.in/bookTicket.aspx' target="_blank">
+                                            <img id="rpteventalert_ctl00_imgEventAlert" src="Dbimg\AlertNotice\102_W.jpg" style="border-width:0px;width:50vw;" />
+                                        </a>
+                                        <input type="hidden" name="rpteventalert$ctl00$hdnotice_id" id="rpteventalert_ctl00_hdnotice_id" value="102" />
+                                        <p class="mb-0 mt-2">
+                                            <span id="rpteventalert_ctl00_lblSubject">Paytm UPI Offer  Get Flat 100 Cashback</span>
+                                        </p>
+                                        <p>
+                                            <a id="rpteventalert_ctl00_lbtnViewMore1" href="javascript:__doPostBack(&#39;rpteventalert$ctl00$lbtnViewMore1&#39;,&#39;&#39;)">Read more ...
+                                            </a>
+                                        </p>
+                                    
+	</div>
+                                
+                                    <a class="prev" onclick="plusSlides(-1)">❮</a>
+                                    <a class="next" onclick="plusSlides(1)">❯</a>
+
+                                    <div style="text-align: center; padding: 0px">
+                                        <span class="dot" onclick="currentSlide(1)"></span>
+                                        <span class="dot" onclick="currentSlide(2)"></span>
+                                    </div>
+                                
+                        </div>
+
+                    </div>
+                </div>
+
+                <div style="visibility: hidden;">
+                    <input type="submit" name="Button4" value="" id="Button4" />
+                </div>
+
+            
+</div>
+        </div>
+        
+        <div id="pnlmpFirst">
+	
+            <div class="card">
+                <div class="card-body overflow-auto" style="min-width: 35vw !important; max-width: 95vw !important; min-height: 40vh; max-height: 80vh;">
+                    <div class="w-100 text-center">
+                        <h2 class="text-center">Pathik UTC Traveller</h2>
+                        <h4 class="text-center">Mobile App is also available for availing our online services</h4>
+                    </div>
+
+                    <a id="a_playstore" href="https://play.google.com/store/apps/details?id=com.utconline.utcbooking" target="_blank" class="w-100">
+                        <img src="googlePlay/google-play-badge.png" alt="UTC App logo" class="w-100" />
+                    </a>
+
+                    <a id="a_appstore" href="https://apps.apple.com/in/app/pathik-utc-traveller-app/id6448721447?platform=iphone" target="_blank" class="w-100">
+                        <img src="googlePlay/app-store-badge.png" alt="UTC App logo" class="w-100" />
+                    </a>
+
+                    <a id="btnClosempFirst" class="btn btn-link w-100 mt-3"><i class="fa fa-times pr-1"></i>Not Now</a>
+                </div>
+            </div>
+        
+</div>
+        <div style="visibility: hidden">
+            <input type="submit" name="btnOpenmpFirst" value="" id="btnOpenmpFirst" />
+        </div>
+
+        <div class="">
+            
+            <div id="pnlvideo">
+	
+                <div class="card">
+                    <div class="card-header">
+                        UTTARAKHAND TRANSPORT CORPORATION , 20th FOUNDATION DAY
+                        <a id="lbtnclose" class="btn btn-danger" href="javascript:__doPostBack(&#39;lbtnclose&#39;,&#39;&#39;)" style="float: right;">  <i class="fa fa-times"></i></a>
+                    </div>
+                    <div class="card-body overflow-auto" style="min-width: 50vw !important; max-width: 100vw !important; min-height: 50vh; max-height: 100vh;">
+                        
+                    </div>
+
+                </div>
+            
+</div>
+            <div style="visibility: hidden">
+                <input type="submit" name="Button2" value="" id="Button2" />
+                <input type="submit" name="Button3" value="" id="Button3" />
+            </div>
+        </div>
+    
+
+<script type="text/javascript">
+//<![CDATA[
+Sys.Extended.UI.Localization.SetLocale("hi");Sys.Extended.UI.Localization.SetLocale("hi");Sys.Extended.UI.Localization.SetLocale("hi");(function() {var fn = function() {Sys.Extended.UI.ModalPopupBehavior.invokeViaServer('mpEventAlert', true); Sys.Application.remove_load(fn);};Sys.Application.add_load(fn);})();
+theForm.oldSubmit = theForm.submit;
+theForm.submit = WebForm_SaveScrollPositionSubmit;
+
+theForm.oldOnSubmit = theForm.onsubmit;
+theForm.onsubmit = WebForm_SaveScrollPositionOnSubmit;
+Sys.Application.add_init(function() {
+    $create(Sys.Extended.UI.FilteredTextBoxBehavior, {"FilterType":3,"ValidChars":"/","id":"ftb1"}, null, null, $get("tbDate"));
+});
+Sys.Application.add_init(function() {
+    $create(Sys.Extended.UI.CalendarBehavior, {"button":$get("tbDate"),"cssClass":"black","endDate":"2027-01-16","format":"dd/MM/yyyy","id":"cetxtDateSeatAvailability","startDate":"2026-12-17"}, null, null, $get("tbDate"));
+});
+Sys.Application.add_init(function() {
+    $create(Sys.Extended.UI.ModalPopupBehavior, {"BackgroundCssClass":"modalBackground","CancelControlID":"btnClosempError","PopupControlID":"pnlError","dynamicServicePath":"/Home.aspx","id":"mpError"}, null, null, $get("Button1"));
+});
+Sys.Application.add_init(function() {
+    $create(Sys.Extended.UI.ModalPopupBehavior, {"BackgroundCssClass":"modalBackground","CancelControlID":"lbtnNoConfirmation","PopupControlID":"pnlEventAlert","dynamicServicePath":"/Home.aspx","id":"mpEventAlert"}, null, null, $get("Button4"));
+});
+Sys.Application.add_init(function() {
+    $create(Sys.Extended.UI.ModalPopupBehavior, {"BackgroundCssClass":"modalBackground","CancelControlID":"btnClosempFirst","PopupControlID":"pnlmpFirst","dynamicServicePath":"/Home.aspx","id":"mpFirst"}, null, null, $get("btnOpenmpFirst"));
+});
+Sys.Application.add_init(function() {
+    $create(Sys.Extended.UI.ModalPopupBehavior, {"BackgroundCssClass":"modalBackground","CancelControlID":"Button3","PopupControlID":"pnlvideo","dynamicServicePath":"/Home.aspx","id":"mpvideo"}, null, null, $get("Button2"));
+});
+//]]>
+</script>
+</form>
+    <script src="new/js/jquery.min.js"></script>
+    <script src="new/js/jquery-migrate.min.js"></script>
+    <script src="new/js/popper.min.js"></script>
+    <script src="new/js/bootstrap.min.js"></script>
+    <script src="new/js/jquery.easing.js"></script>
+    <script src="new/js/jquery.waypoints.min.js"></script>
+    <script src="new/js/jquery.stellar.min.js"></script>
+    <script src="new/js/owl.carousel.min.js"></script>
+    <script src="new/js/jquery.magnific-popup.min.js"></script>
+    <script src="new/js/aos.js"></script>
+    <script src="new/js/jquery.animateNumber.min.js"></script>
+    <script src="new/js/bootstrap-datepicker.js"></script>
+    <script src="new/js/jquery.timepicker.min.js"></script>
+    <script src="new/js/scrollax.min.js"></script>
+    <script src="new/js/main.js"></script>
+
+    <script>
+        let slideIndex = 1;
+        let slideInterval;
+
+        function showSlides(n) {
+            let i;
+            let slides = document.getElementsByClassName("mySlides");
+            let dots = document.getElementsByClassName("dot");
+
+            if (n > slides.length) { slideIndex = 1 }
+            if (n < 1) { slideIndex = slides.length }
+
+            for (i = 0; i < slides.length; i++) {
+                slides[i].style.display = "none";
+            }
+
+            for (i = 0; i < dots.length; i++) {
+                dots[i].className = dots[i].className.replace(" active", "");
+            }
+
+            slides[slideIndex - 1].style.display = "block";
+            dots[slideIndex - 1].className += " active";
+        }
+
+        function plusSlides(n) {
+            clearInterval(slideInterval);  // stop current auto scroll when user clicks
+            slideIndex += n;
+            showSlides(slideIndex);
+            startAutoScroll();             // restart auto scroll
+        }
+
+        function currentSlide(n) {
+            clearInterval(slideInterval);  // stop current auto scroll when user clicks
+            slideIndex = n;
+            showSlides(slideIndex);
+            startAutoScroll();             // restart auto scroll
+        }
+
+        function startAutoScroll() {
+            slideInterval = setInterval(() => {
+                slideIndex++;
+                showSlides(slideIndex);
+            }, 3000); // Change slide every 3 seconds --3000
+        }
+
+     
+        // Initialize slideshow
+        showSlides(slideIndex);
+        startAutoScroll();
+    </script>
+    <style>
+        #dhwani_bot_div .table {
+            width: 100% !important;
+            min-width: 100% !important;
+            margin-bottom: 20px;
+        }
+
+        .dw-open-button {
+            bottom: 80px !important;
+        }
+    </style>
+    <script src="assets/js/dhwani_utc.js"></script>
+    <link href="assets/css/dhwani1.css" rel="stylesheet" />
+
+</body>
+</html>

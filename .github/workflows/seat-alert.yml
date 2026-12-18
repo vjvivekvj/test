@@ -44,8 +44,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "$(node -p "Date.now() < Date.parse(require('./config.json').stopAfter)")" != "true" ]; then
-            echo "Online booking for the journey has closed: not queueing another run."
+          # keep going until online booking for the last journey in config.json has closed
+          last=$(node -p "const c = require('./config.json'); Math.max(...(c.watches || [c]).map((w) => Date.parse(w.stopAfter || c.stopAfter)))")
+          if [ "$(node -p "Date.now() < $last")" != "true" ]; then
+            echo "Online booking for every journey has closed: not queueing another run."
             exit 0
           fi
           for i in 1 2 3; do

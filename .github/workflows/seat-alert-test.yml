@@ -37,4 +37,4 @@ jobs:
           mkdir -p "$STATE_DIR"
           echo "{\"started\":true,\"lastStatus\":\"full\",\"lastSeats\":0,\"lastHeartbeatDay\":\"$(TZ=Asia/Kolkata date +%Y-%m-%d)\"}" > "$STATE_DIR/state.json"
           node check.js
-          node -e 'const r = require(process.argv[1]); if (r.status !== "available") { console.log("::error::the test bus did not show free seats: " + r.status); process.exit(1); }' "$DEBUG_DIR/result.json"
+          node -e 'const r = require(process.argv[1]); if (r.status !== "available") { console.log("::error::the test bus did not show free seats: " + r.status); process.exit(1); }' "$DEBUG_DIR/main/result.json"

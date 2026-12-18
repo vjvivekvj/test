@@ -1,23 +1,31 @@
 {
-  "journey": "8:00 PM UTC Smart AC bus, Delhi Anand Vihar to Pithoragarh, Thu 24 Dec 2026",
   "site": "https://utconline.uk.gov.in/",
   "clickUrl": "https://utconline.uk.gov.in/",
-
   "from": "DELHI ANANDVIHAR (DELHI)",
   "to": "PITHORAGARH (UTTARAKHAND)",
-  "date": "24/12/2026",
-  "service": {
-    "id": "612I1345",
-    "departure": "08:00 PM",
-    "type": "UTC SMART AC NON STOP",
-    "label": "8 PM bus to Pithoragarh"
-  },
-  "seatsWanted": 1,
-
   "ntfyTopic": "utc-pith-u47pk5jpph6q",
 
   "checksPerRun": 6,
   "gapSeconds": 100,
   "repeatAlertMinutes": 10,
-  "stopAfter": "2026-12-24T19:30:00+05:30"
+
+  "watches": [
+    {
+      "key": "24dec",
+      "journey": "8:00 PM UTC Smart AC bus, Delhi Anand Vihar to Pithoragarh, Thu 24 Dec 2026",
+      "date": "24/12/2026",
+      "service": { "id": "612I1345", "departure": "08:00 PM", "type": "UTC SMART AC NON STOP", "label": "8 PM bus, Thu 24 Dec" },
+      "seatsWanted": 1,
+      "stopAfter": "2026-12-24T19:30:00+05:30"
+    },
+    {
+      "key": "23dec",
+      "journey": "8:00 PM UTC Smart AC bus, Delhi Anand Vihar to Pithoragarh, Wed 23 Dec 2026",
+      "date": "23/12/2026",
+      "service": { "id": "612I1345", "departure": "08:00 PM", "type": "UTC SMART AC NON STOP", "label": "8 PM bus, Wed 23 Dec" },
+      "seatsWanted": 1,
+      "ignoreSeats": ["15"],
+      "stopAfter": "2026-12-23T19:30:00+05:30"
+    }
+  ]
 }

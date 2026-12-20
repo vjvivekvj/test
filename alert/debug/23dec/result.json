@@ -1,6 +1,6 @@
 {
   "watch": "23dec",
-  "at": "2026-12-18T06:53:52.088Z",
+  "at": "2026-12-20T06:46:43.912Z",
   "status": "full",
   "seats": 0,
   "bus": {
@@ -10,20 +10,15 @@
     "departure": "08:00 PM",
     "arrival": "08:00 AM",
     "fare": "1423",
-    "booking": "Open",
-    "seats": 1
+    "booking": "Closed",
+    "seats": 0
   },
   "others": [
     "05:30 AM ORDINARY (130I244): 33 seats, booking Open",
-    "06:30 PM ORDINARY (123I230): 23 seats, booking Open"
+    "06:30 PM ORDINARY (123I230): 19 seats, booking Open"
   ],
   "resultsUrl": "https://utconline.uk.gov.in/services.aspx",
   "servicesSeen": 3,
-  "free": [
-    {
-      "no": "15",
-      "name": "15"
-    }
-  ],
+  "free": [],
   "wantedSeats": []
 }

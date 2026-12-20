@@ -1,8 +1,8 @@
 {
   "watch": "24dec",
-  "at": "2026-12-18T06:53:46.297Z",
-  "status": "full",
-  "seats": 0,
+  "at": "2026-12-20T06:46:37.015Z",
+  "status": "available",
+  "seats": 2,
   "bus": {
     "id": "612I1345",
     "ctl": "ctl02",
@@ -10,15 +10,27 @@
     "departure": "08:00 PM",
     "arrival": "08:00 AM",
     "fare": "1423",
-    "booking": "Closed",
-    "seats": 0
+    "booking": "Open",
+    "seats": 2
   },
   "others": [
     "05:30 AM ORDINARY (130I244): 32 seats, booking Open",
-    "06:30 PM ORDINARY (123I230): 16 seats, booking Open"
+    "06:30 PM ORDINARY (123I230): 11 seats, booking Open"
   ],
   "resultsUrl": "https://utconline.uk.gov.in/services.aspx",
   "servicesSeen": 3,
-  "free": [],
-  "wantedSeats": []
+  "free": [
+    {
+      "no": "13",
+      "name": "13"
+    },
+    {
+      "no": "14",
+      "name": "14"
+    }
+  ],
+  "wantedSeats": [
+    "13",
+    "14"
+  ]
 }

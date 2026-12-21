@@ -1,6 +1,6 @@
 {
   "watch": "23dec",
-  "at": "2026-12-20T06:46:43.912Z",
+  "at": "2026-12-21T18:09:37.436Z",
   "status": "full",
   "seats": 0,
   "bus": {
@@ -15,7 +15,7 @@
   },
   "others": [
     "05:30 AM ORDINARY (130I244): 33 seats, booking Open",
-    "06:30 PM ORDINARY (123I230): 19 seats, booking Open"
+    "06:30 PM ORDINARY (123I230): 12 seats, booking Open"
   ],
   "resultsUrl": "https://utconline.uk.gov.in/services.aspx",
   "servicesSeen": 3,
